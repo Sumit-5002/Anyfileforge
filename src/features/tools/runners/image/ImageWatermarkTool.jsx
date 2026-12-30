@@ -13,12 +13,9 @@ const WatermarkTilePreview = ({ file, resultBlob }) => {
     const [previewUrl, setPreviewUrl] = useState(null);
 
     useEffect(() => {
-        if (!(resultBlob instanceof Blob)) {
-            setPreviewUrl(null);
-            return undefined;
-        }
+        if (!(resultBlob instanceof Blob)) return undefined;
         const url = URL.createObjectURL(resultBlob);
-        setPreviewUrl(url);
+        queueMicrotask(() => setPreviewUrl(url));
         return () => URL.revokeObjectURL(url);
     }, [resultBlob]);
 

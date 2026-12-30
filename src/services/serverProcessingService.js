@@ -1,13 +1,15 @@
 const resolveDefaultServerUrl = () => {
-    if (typeof window === 'undefined') return 'http://localhost:5000';
-    const host = window.location.hostname;
-    if (!host || host === 'localhost' || host === '127.0.0.1') return 'http://localhost:5000';
-    return `http://${host}:5000`;
+    return import.meta.env.DEV ? 'http://localhost:5000' : 'https://anyfileforge.onrender.com';
 };
 
 const SERVER_URL = import.meta.env.VITE_SERVER_URL || resolveDefaultServerUrl();
 
-const buildUrl = (path) => `${SERVER_URL}${path}`;
+const buildUrl = (path) => {
+    if (!SERVER_URL) {
+        throw new Error('Online processing is not configured. Set VITE_SERVER_URL to the public HTTPS backend URL.');
+    }
+    return `${SERVER_URL.replace(/\/$/, '')}${path}`;
+};
 
 /**
  * Internal helper to send multipart/form-data requests and receive a binary Blob response.

@@ -5,11 +5,12 @@ import {
     ChevronRight, Zap, Folder, CheckCircle2,
     Clock, AlertTriangle, X, Search, FolderOpen
 } from 'lucide-react';
-import { useAuth } from '../../contexts/AuthContext';
+import { useAuth } from '../../contexts/useAuth';
 import projectService from '../../services/projectService';
 import userService from '../../services/userService';
 import { TOOLS } from '../../data/toolsData';
 import UserAvatar from '../../components/ui/UserAvatar';
+import SeoHead from '../../components/meta/SeoHead';
 import './ProjectDetailPage.css';
 
 /* ── flat list of all tools from toolsData ── */
@@ -253,6 +254,7 @@ export default function ProjectDetailPage() {
 
     return (
         <div className="project-detail-page bg-mesh">
+            <SeoHead title="Project Workspace - AnyFileForge" description="Manage a private AnyFileForge project and workflow." robots="noindex, nofollow" />
             {showPicker && <ToolPickerModal onSelect={addStep} onClose={() => setShowPicker(false)} />}
 
             <div className="container">

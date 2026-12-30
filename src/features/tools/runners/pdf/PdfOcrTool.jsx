@@ -117,14 +117,13 @@ function PdfOcrTool({ tool, onFilesAdded }) {
             if (mode === 'ocr' || files.some(f => !f.type.includes('pdf'))) {
                 try {
                     worker = await Tesseract.createWorker(language);
-                } catch (tness) {
+                } catch {
                     throw new Error("Tesseract Bridge Error: AI models could not be loaded from CDN. Check your connection.");
                 }
             }
 
             for (let fIdx = 0; fIdx < files.length; fIdx++) {
                 const file = files[fIdx];
-                const baseProgress = (fIdx / files.length) * 100;
                 const nextBaseProgress = ((fIdx + 1) / files.length) * 100;
                 
                 const isPdf = file.type.includes('pdf') || file.name.toLowerCase().endsWith('.pdf');

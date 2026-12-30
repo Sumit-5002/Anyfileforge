@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import ToolCard from '../../components/ui/ToolCard';
 import { TOOLS } from '../../data/toolsData';
+import SeoHead from '../../components/meta/SeoHead';
 import { LayoutGrid, FileText, ImageIcon, Code2, Microscope, Search } from 'lucide-react';
 import '../home/HomePage.css';
 import './ToolsPage.css';
@@ -52,6 +53,11 @@ function ToolsPage() {
     }, [activeCategory, searchQuery]);
 
     return (
+        <>
+        <SeoHead
+            title="Free PDF, Image & Data Tools | AnyFileForge"
+            description="Browse free browser-based PDF, image, developer, and research tools. Convert and edit files locally without uploading them."
+        />
         <div className="home-page bg-mesh tools-page">
             <section className="tools-showcase bg-grid">
                 <div className="container">
@@ -123,6 +129,7 @@ function ToolsPage() {
                 </div>
             </section>
         </div>
+        </>
     );
 }
 

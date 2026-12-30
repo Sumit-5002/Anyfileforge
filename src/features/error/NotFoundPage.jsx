@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Home, ArrowLeft, Search, Hammer, Compass } from 'lucide-react';
+import { Home, ArrowLeft, Search, Compass } from 'lucide-react';
 import './NotFoundPage.css';
 import SeoHead from '../../components/meta/SeoHead';
 
@@ -46,9 +46,9 @@ function NotFoundPage() {
     }, []);
 
     const suggestions = [
-        { label: 'Home', to: '/', icon: Home },
-        { label: 'All Tools', to: '/tools', icon: Hammer },
-        { label: 'About', to: '/about', icon: Compass },
+        { label: 'Home', to: '/' },
+        { label: 'All Tools', to: '/tools' },
+        { label: 'About', to: '/about' },
     ];
 
     return (
@@ -56,6 +56,7 @@ function NotFoundPage() {
             <SeoHead
                 title="404 – Page Not Found | AnyFileForge"
                 description="The page you are looking for doesn't exist on AnyFileForge."
+                robots="noindex, nofollow"
             />
             <div className="notfound-page">
                 <canvas ref={canvasRef} className="notfound-canvas" />
@@ -96,9 +97,9 @@ function NotFoundPage() {
                     <div className="notfound-suggestions">
                         <p className="notfound-suggestions-label">Or try one of these:</p>
                         <div className="notfound-suggestions-grid">
-                            {suggestions.map(({ label, to, icon: Icon }) => (
+                            {suggestions.map(({ label, to }) => (
                                 <Link key={to} to={to} className="notfound-suggestion-card">
-                                    <Icon size={20} />
+                                    <Compass size={20} />
                                     <span>{label}</span>
                                 </Link>
                             ))}

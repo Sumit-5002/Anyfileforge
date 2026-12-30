@@ -17,10 +17,12 @@ const ResultItem = ({ res, idx }) => {
     useEffect(() => {
         let currentUrl = null;
         if (isImg && res.data instanceof Blob) {
-            currentUrl = URL.createObjectURL(res.data);
-            setItemUrl(currentUrl);
+            queueMicrotask(() => {
+                currentUrl = URL.createObjectURL(res.data);
+                setItemUrl(currentUrl);
+            });
         } else if (isImg && typeof res.data === 'string') {
-            setItemUrl(res.data);
+            queueMicrotask(() => setItemUrl(res.data));
         }
         
         return () => {
@@ -86,7 +88,6 @@ function ToolWorkspace({
     files = [],
     results = [],
     onFilesSelected,
-    onRemoveFile,
     onReset,
     onReorderFiles,
     processing,

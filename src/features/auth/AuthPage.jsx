@@ -7,7 +7,8 @@ import {
 } from 'lucide-react';
 import './AuthPage.css';
 
-import { useAuth } from '../../contexts/AuthContext';
+import { useAuth } from '../../contexts/useAuth';
+import SeoHead from '../../components/meta/SeoHead';
 
 function AuthPage({ initialMode = 'login' }) {
     const { loginWithEmail, signupWithEmail, loginWithGoogle, loginWithGitHub, resetPassword } = useAuth();
@@ -76,6 +77,7 @@ function AuthPage({ initialMode = 'login' }) {
 
     return (
         <div className="auth-page bg-mesh">
+            <SeoHead title="Sign in - AnyFileForge" description="Sign in or create an AnyFileForge account." robots="noindex, nofollow" />
             <div className="container auth-container">
                 <div className="auth-card-wrapper slide-up">
                     {/* Decorative side panel for Engineers/Researchers */}

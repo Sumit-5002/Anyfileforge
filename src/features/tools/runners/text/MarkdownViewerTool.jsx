@@ -129,7 +129,7 @@ LineNums.displayName = 'LineNums';
 /* ════════════════════════════════════════════
    Main Component
    ════════════════════════════════════════════ */
-export default function MarkdownViewerTool({ tool }) {
+export default function MarkdownViewerTool() {
     const [content, setContent] = useState(STARTER_TEMPLATE);
     const [view, setView] = useState('split'); // 'editor' | 'split' | 'preview'
     const [filename, setFilename] = useState('welcome.md');
@@ -137,17 +137,15 @@ export default function MarkdownViewerTool({ tool }) {
     const [copied, setCopied] = useState(false);
     // Debounced content for preview — only re-renders after 150ms pause in typing
     const [debouncedContent, setDebouncedContent] = useState(STARTER_TEMPLATE);
-    const [isRendering, setIsRendering] = useState(false);
+    const isRendering = content !== debouncedContent;
 
     const fileInputRef = useRef(null);
     const textareaRef = useRef(null);
 
     // Debounce: update preview 150ms after the user stops typing
     useEffect(() => {
-        setIsRendering(true);
         const timer = setTimeout(() => {
             setDebouncedContent(content);
-            setIsRendering(false);
         }, 150);
         return () => clearTimeout(timer);
     }, [content]);
@@ -271,18 +269,18 @@ ${renderedHtml}
     }, [content, filename]);
 
     /* ── Toolbar actions ───────────────────── */
-    const TOOLBAR_ACTIONS = [
-        { icon: <Bold size={14} />, label: 'Bold', action: () => insertAt('**', '**') },
-        { icon: <Italic size={14} />, label: 'Italic', action: () => insertAt('*', '*') },
-        { icon: <Code size={14} />, label: 'Inline Code', action: () => insertAt('`', '`') },
-        { icon: <Hash size={14} />, label: 'Heading', action: () => insertAt('## ') },
-        { icon: <Link size={14} />, label: 'Link', action: () => insertAt('[', '](url)') },
-        { icon: <Quote size={14} />, label: 'Blockquote', action: () => insertAt('> ') },
-        { icon: <List size={14} />, label: 'Bullet List', action: () => insertAt('- ') },
-        { icon: <ListOrdered size={14} />, label: 'Numbered List', action: () => insertAt('1. ') },
-        { icon: <Table size={14} />, label: 'Table', action: () => insertAt('\n| Col 1 | Col 2 | Col 3 |\n|-------|-------|-------|\n| Cell  | Cell  | Cell  |\n') },
-        { icon: <Minus size={14} />, label: 'Divider', action: () => insertAt('\n---\n') },
-        { icon: <FileCode size={14} />, label: 'Code Block', action: () => insertAt('\n```js\n', '\n```\n') },
+    const toolbarActions = [
+        { icon: <Bold size={14} />, label: 'Bold', before: '**', after: '**' },
+        { icon: <Italic size={14} />, label: 'Italic', before: '*', after: '*' },
+        { icon: <Code size={14} />, label: 'Inline Code', before: '`', after: '`' },
+        { icon: <Hash size={14} />, label: 'Heading', before: '## ' },
+        { icon: <Link size={14} />, label: 'Link', before: '[', after: '](url)' },
+        { icon: <Quote size={14} />, label: 'Blockquote', before: '> ' },
+        { icon: <List size={14} />, label: 'Bullet List', before: '- ' },
+        { icon: <ListOrdered size={14} />, label: 'Numbered List', before: '1. ' },
+        { icon: <Table size={14} />, label: 'Table', before: '\n| Col 1 | Col 2 | Col 3 |\n|-------|-------|-------|\n| Cell  | Cell  | Cell  |\n' },
+        { icon: <Minus size={14} />, label: 'Divider', before: '\n---\n' },
+        { icon: <FileCode size={14} />, label: 'Code Block', before: '\n```js\n', after: '\n```\n' },
     ];
 
     /* ── No content → upload zone ─────────── */
@@ -367,11 +365,11 @@ ${renderedHtml}
                 <div className="mdv-toolbar-sep" />
 
                 {/* Formatting buttons */}
-                {TOOLBAR_ACTIONS.map((act, i) => (
+                {toolbarActions.map((act, i) => (
                     <button
                         key={i}
                         className="mdv-tool-btn icon-only"
-                        onClick={act.action}
+                        onClick={() => insertAt(act.before, act.after)}
                         title={act.label}
                         aria-label={act.label}
                     >

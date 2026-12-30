@@ -1,6 +1,6 @@
 import React, { useEffect, lazy, Suspense } from 'react';
 import { Routes, Route, useLocation } from 'react-router-dom';
-import { useAuth } from '../contexts/AuthContext';
+import { useAuth } from '../contexts/useAuth';
 import serverProcessingService from '../services/serverProcessingService';
 import Header from '../components/layout/Header';
 import Footer from '../components/layout/Footer';
@@ -36,11 +36,10 @@ function App() {
   const { userData } = useAuth();
   const location = useLocation();
   const isToolView = location.pathname.startsWith('/tools/') && location.pathname !== '/tools';
-
-  // Ignore Firebase internal auth paths to avoid 404
-  if (location.pathname.startsWith('/__/')) return null;
+  const isFirebaseAuthPath = location.pathname.startsWith('/__/');
 
   useEffect(() => {
+    if (isFirebaseAuthPath) return undefined;
     if (userData?.tier !== 'supporter' && userData?.tier !== 'enterprise') return undefined;
 
     const pingServer = async () => {
@@ -76,7 +75,10 @@ function App() {
       window.removeEventListener('focus', onFocus);
       window.removeEventListener('anyfileforge-mode-changed', onModeChange);
     };
-  }, [userData?.tier]);
+  }, [isFirebaseAuthPath, userData?.tier]);
+
+  // Ignore Firebase internal auth paths to avoid showing the application shell.
+  if (isFirebaseAuthPath) return null;
 
   return (
     <>

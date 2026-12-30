@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://anyfileforge.com/sitemap.xml
+Sitemap: https://anyfileforge.web.app/sitemap.xml

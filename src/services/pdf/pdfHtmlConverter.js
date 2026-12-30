@@ -85,9 +85,9 @@ export const htmlToImage = async (fileOrUrl, onProgress) => {
         // Warning: This will be hit by CORS in plain browser. 
         // For project exhibition, we attempt it but fallback
         try {
-            const resp = await fetch(fileOrUrl, { mode: 'no-cors' });
+            await fetch(fileOrUrl, { mode: 'no-cors' });
             content = `<h1>Remote Content Preview</h1><p>Source: ${fileOrUrl}</p><p>Offline browser engines cannot fully render remote URLs due to CORS security. Try pasting the actual HTML code or uploading an .html file for 100% fidelity.</p>`;
-        } catch (e) {
+        } catch {
             content = `<h1>Error Loading URL</h1><p>${fileOrUrl}</p>`;
         }
     } else {

@@ -116,7 +116,6 @@ function HtmlToImageTool({ tool, onFilesAdded: parentOnFilesAdded }) {
 
     // Unified UI - No early returns
     const showUrlInput = files.length === 0 && !resultUrl && !processing;
-    const showResults = resultUrl || processing;
 
     return (
         <ToolWorkspace

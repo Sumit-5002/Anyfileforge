@@ -1,20 +1,12 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Mail, ShieldCheck, LogOut, Crown, Edit2, Check, X, Building, FlaskConical, Code, Calendar } from 'lucide-react';
-import { useAuth } from '../../contexts/AuthContext';
+import { useAuth } from '../../contexts/useAuth';
 import ROUTES from '../../config/routes';
 import SeoHead from '../../components/meta/SeoHead';
 import userService from '../../services/userService';
 import UserAvatar from '../../components/ui/UserAvatar';
 import './ProfilePage.css';
-
-/**
- * Generates a deterministic avatar URL using DiceBear Identicons
- * (same concept as GitHub's auto-generated avatars)
- */
-function getAvatarUrl(seed) {
-    return `https://api.dicebear.com/9.x/identicon/svg?seed=${encodeURIComponent(seed)}&backgroundColor=6366f1,8b5cf6,06b6d4&backgroundType=gradientLinear`;
-}
 
 /**
  * Returns a display-friendly tier label and color class
@@ -28,7 +20,7 @@ function getTierDisplay(tier) {
 }
 
 function ProfilePage() {
-    const { user, userData, logout, loading } = useAuth();
+    const { user, userData, logout } = useAuth();
     const [editingName, setEditingName] = useState(false);
     const [nameInput, setNameInput] = useState('');
     const [updating, setUpdating] = useState(false);
@@ -54,7 +46,7 @@ function ProfilePage() {
     if (!user) {
         return (
             <div className="profile-page">
-                <SeoHead title="Profile - AnyFileForge" description="Your AnyFileForge account." />
+                <SeoHead title="Profile - AnyFileForge" description="Your AnyFileForge account." robots="noindex, nofollow" />
                 <div className="container">
                     <div className="profile-card profile-guest-card">
                         <div className="profile-guest-icon">🔐</div>
@@ -80,13 +72,11 @@ function ProfilePage() {
         ? new Date(userData.createdAt).toLocaleDateString('en-IN', { year: 'numeric', month: 'long' })
         : null;
     const { label: tierLabel, cls: tierCls } = getTierDisplay(userData?.tier);
-    const avatarSeed    = user.uid || displayName;
-    const photoURL      = user.photoURL || getAvatarUrl(avatarSeed);
     const isAdFree      = userData?.tier === 'supporter' || userData?.tier === 'enterprise';
 
     return (
         <>
-            <SeoHead title={`${displayName} – AnyFileForge`} description="Manage your AnyFileForge profile and subscription." />
+            <SeoHead title={`${displayName} – AnyFileForge`} description="Manage your AnyFileForge profile and subscription." robots="noindex, nofollow" />
             <div className="profile-page">
                 <div className="container">
 

@@ -184,6 +184,7 @@ const FastqViewerTool = ({ tool }) => {
             }
         >
             <div className="fq-main">
+                {error && <p role="alert" className="text-red-400">{error}</p>}
                 {!currentFile ? (
                     <div className="fq-empty-state">
                         <Binary size={72} className="fq-empty-icon" />

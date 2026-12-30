@@ -6,17 +6,19 @@ import { TOOLS } from '../../data/toolsData';
 import ROUTES from '../../config/routes';
 import GoogleAd from '../../components/ui/GoogleAd';
 import TOOL_RUNNERS from './runners';
-import { useAuth } from '../../contexts/AuthContext';
+import { useAuth } from '../../contexts/useAuth';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
 import ErrorBoundary from '../../components/ui/ErrorBoundary';
+import SeoHead from '../../components/meta/SeoHead';
 import serverProcessingService from '../../services/serverProcessingService';
+import NotFoundPage from '../error/NotFoundPage';
 import './ToolDetailPage.css';
 
 function ToolDetailPage() {
     const { t } = useTranslation();
     const { toolId } = useParams();
     const [searchParams] = useSearchParams();
-    const { user, userData, loading } = useAuth();
+    const { user, loading } = useAuth();
 
     const [hasFiles, setHasFiles] = React.useState(false);
     const [serverAvailable, setServerAvailable] = React.useState(true);
@@ -32,10 +34,6 @@ function ToolDetailPage() {
             });
         });
 
-        if (!found && TOOLS.pdf && TOOLS.pdf[0]) {
-            found = TOOLS.pdf[0].tools[0];
-            found.type = TOOLS.pdf[0].category;
-        }
         return found;
     }, [toolId]);
 
@@ -66,7 +64,8 @@ function ToolDetailPage() {
         };
     }, [hasFiles]);
 
-    if (!tool || loading) return null;
+    if (loading) return null;
+    if (!tool) return <NotFoundPage />;
 
     const Runner = TOOL_RUNNERS[effectiveTool.id];
 
@@ -76,6 +75,10 @@ function ToolDetailPage() {
 
     return (
         <div className="tool-detail-page bg-mesh min-h-screen">
+            <SeoHead
+                title={`${tool.name} — Free ${tool.type} Tool | AnyFileForge`}
+                description={`${tool.description} Use AnyFileForge's free ${tool.name.toLowerCase()} tool in your browser. Files stay on your device in offline mode.`}
+            />
             <div className="container mx-auto px-4 py-2 md:py-4">
                 <Link to="/" className="back-link flex items-center gap-2 text-slate-400 hover:text-white transition-all mb-4 w-fit text-xs font-bold uppercase tracking-widest">
                     <ArrowLeft size={16} />

@@ -143,6 +143,7 @@ const FastaAnalyzerTool = ({ tool, onFilesAdded }) => {
             }
         >
             <div className="fasta-main h-full p-4">
+                {error && <p role="alert" className="text-red-400">{error}</p>}
                 {!stats && isProcessing && (
                     <div className="h-full flex flex-col items-center justify-center gap-6 opacity-40">
                          <Zap size={64} className="text-primary-500 animate-pulse"/>

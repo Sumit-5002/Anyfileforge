@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { FolderPlus, Folder, Loader, ChevronRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { useAuth } from '../../contexts/AuthContext';
+import { useAuth } from '../../contexts/useAuth';
 import projectService from '../../services/projectService';
+import SeoHead from '../../components/meta/SeoHead';
 import './ProjectsPage.css';
 
 function ProjectsPage() {
@@ -64,6 +65,8 @@ function ProjectsPage() {
     }
 
     return (
+        <>
+        <SeoHead title="Projects - AnyFileForge" description="Manage your saved AnyFileForge projects." robots="noindex, nofollow" />
         <div className="projects-page">
             <div className="container">
                 <div className="projects-header">
@@ -115,6 +118,7 @@ function ProjectsPage() {
                 </div>
             </div>
         </div>
+        </>
     );
 }
 

@@ -5,7 +5,7 @@ import { Menu, X, Hammer, ChevronDown, FileText, ImageIcon, Layers, Cpu, Crown, 
 import { useDeviceType } from '../../hooks/useDeviceType';
 import { TOOLS } from '../../data/toolsData';
 import InstallPwa from '../pwa/InstallPwa';
-import { useAuth } from '../../contexts/AuthContext';
+import { useAuth } from '../../contexts/useAuth';
 import UserAvatar from '../ui/UserAvatar';
 import './Header.css';
 

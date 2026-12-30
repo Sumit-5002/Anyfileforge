@@ -8,10 +8,16 @@ const FileThumbnail = ({ file, className = "" }) => {
     useEffect(() => {
         if (!isImage || !file) return;
         
-        const previewUrl = URL.createObjectURL(file);
-        setUrl(previewUrl);
+        let previewUrl;
+        let cancelled = false;
+        queueMicrotask(() => {
+            if (cancelled) return;
+            previewUrl = URL.createObjectURL(file);
+            setUrl(previewUrl);
+        });
         
         return () => {
+            cancelled = true;
             if (previewUrl) URL.revokeObjectURL(previewUrl);
         };
     }, [file, isImage]);

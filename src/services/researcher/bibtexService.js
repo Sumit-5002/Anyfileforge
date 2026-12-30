@@ -14,7 +14,7 @@ export const parseBibtex = (text) => {
         const fields = {};
 
         // Improved field regex to handle content in braces {} or quotes "" properly
-        const fieldRegex = /([a-zA-Z0-9_\-]+)\s*=\s*(?:\{([\s\S]*?)\}|"([\s\S]*?)"|([^\s,}]+))/g;
+        const fieldRegex = /([a-zA-Z0-9_-]+)\s*=\s*(?:\{([\s\S]*?)\}|"([\s\S]*?)"|([^\s,}]+))/g;
         
         let fieldMatch;
         while ((fieldMatch = fieldRegex.exec(fieldsRaw)) !== null) {

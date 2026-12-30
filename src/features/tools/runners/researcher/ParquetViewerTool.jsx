@@ -43,44 +43,6 @@ const ParquetViewerTool = ({ tool }) => {
         return stats;
     }, [allRows]);
 
-    useEffect(() => {
-        let cancelled = false;
-        if (files.length > 0) {
-            const load = async () => {
-                try {
-                    setError('');
-                    const data = await parseParquet(files[0].file);
-                    if (cancelled) return;
-                    setPqData(data);
-                    const rows = await fetchParquetData(data.arrayBuffer);
-                    if (cancelled) return;
-                    setAllRows(rows);
-                    setQueryResult(rows.slice(0, 100));
-                    generateChart(rows.slice(0, 10));
-                } catch (err) {
-                    if (!cancelled) setError(err.message);
-                }
-            };
-            load();
-        } else {
-            setPqData(null); setAllRows(null); setError(''); setQueryResult([]);
-        }
-        return () => { cancelled = true; };
-    }, [files]);
-
-    const handleRunQuery = () => {
-        if (!allRows) return;
-        try {
-            setQueryError('');
-            const res = queryParquetData(allRows, sqlQuery.replace(/data/ig, '?'));
-            const arr = Array.isArray(res) ? res : [res];
-            setQueryResult(arr);
-            generateChart(arr);
-        } catch (err) {
-            setQueryError(err.message);
-        }
-    };
-
     const generateChart = (dataArr) => {
         if (!dataArr?.length) { setChartDataState(null); return; }
         const first = dataArr[0];
@@ -102,11 +64,52 @@ const ParquetViewerTool = ({ tool }) => {
         });
     };
 
+    useEffect(() => {
+        let cancelled = false;
+        if (files.length > 0) {
+            const load = async () => {
+                try {
+                    setError('');
+                    const data = await parseParquet(files[0].file);
+                    if (cancelled) return;
+                    setPqData(data);
+                    const rows = await fetchParquetData(data.arrayBuffer);
+                    if (cancelled) return;
+                    setAllRows(rows);
+                    setQueryResult(rows.slice(0, 100));
+                    generateChart(rows.slice(0, 10));
+                } catch (err) {
+                    if (!cancelled) setError(err.message);
+                }
+            };
+            load();
+        } else {
+            queueMicrotask(() => {
+                if (cancelled) return;
+                setPqData(null); setAllRows(null); setError(''); setQueryResult([]);
+            });
+        }
+        return () => { cancelled = true; };
+    }, [files]);
+
+    const handleRunQuery = () => {
+        if (!allRows) return;
+        try {
+            setQueryError('');
+            const res = queryParquetData(allRows, sqlQuery.replace(/data/ig, '?'));
+            const arr = Array.isArray(res) ? res : [res];
+            setQueryResult(arr);
+            generateChart(arr);
+        } catch (err) {
+            setQueryError(err.message);
+        }
+    };
+
     const handleExport = (format, source) => {
         const dataToExport = source === 'full' ? allRows : queryResult;
         if (!dataToExport?.length) return;
         let blob;
-        const fileName = `parquet_${source}_${Date.now()}.${format}`;
+        const fileName = `parquet_${source}.${format}`;
         if (format === 'csv') {
             const keys = Object.keys(dataToExport[0]);
             const content = [keys.join(','), ...dataToExport.map(row => keys.map(k => `"${String(row[k] ?? '').replace(/"/g, '""')}"`).join(','))].join('\n');

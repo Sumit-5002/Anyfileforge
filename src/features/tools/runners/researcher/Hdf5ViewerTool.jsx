@@ -35,7 +35,7 @@ const getKeys = (node) => {
         if (Array.isArray(raw)) return [...new Set(raw)].sort();
         if (raw && typeof raw === 'object') return Object.keys(raw).sort();
         if (node._links) return Object.keys(node._links).sort();
-    } catch (_) { /* ignore */ }
+    } catch { /* ignore */ }
     return [];
 };
 
@@ -45,7 +45,7 @@ const getChild = (node, key) => {
         if (typeof node.get === 'function') return node.get(key);
         if (node[key] !== undefined)        return node[key];
         if (node._links?.[key])             return node._links[key];
-    } catch (_) { /* ignore */ }
+    } catch { /* ignore */ }
     return null;
 };
 

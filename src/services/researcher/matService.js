@@ -86,12 +86,12 @@ const extractV5Matrix = (ab, pos) => {
         const totalMatrixBytes = view.getUint32(pos+4, true);
 
         // 1. Array Flags (Fixed 8 bytes)
-        const flagsType = view.getUint32(innerPos, true);
+        view.getUint32(innerPos, true);
         const flagsBytes = view.getUint32(innerPos + 4, true);
         innerPos += 8 + flagsBytes;
 
         // 2. Dimensions
-        const dimsType = view.getUint32(innerPos, true);
+        view.getUint32(innerPos, true);
         const dimsBytes = view.getUint32(innerPos + 4, true);
         const shape = [];
         for (let i = 0; i < dimsBytes / 4; i++) {

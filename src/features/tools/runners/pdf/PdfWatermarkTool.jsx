@@ -106,7 +106,7 @@ function PdfWatermarkTool({ tool, onFilesAdded: parentOnFilesAdded }) {
         >
             <PageGrid 
                 file={file} 
-                renderOverlay={(page) => (
+                renderOverlay={() => (
                     <div style={{
                         position: 'absolute',
                         top: '50%',

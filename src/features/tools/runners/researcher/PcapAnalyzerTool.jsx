@@ -26,7 +26,7 @@ const payloadPreview = (hex = '', limit = 96) => {
     return `${hex.slice(0, limit)}…`;
 };
 
-const PcapAnalyzerTool = ({ onFilesAdded }) => {
+const PcapAnalyzerTool = () => {
     const { files, addFiles, removeFile } = useFileList();
     const [loadedPcaps, setLoadedPcaps] = useState({});
     const [currentFile, setCurrentFile] = useState(null);

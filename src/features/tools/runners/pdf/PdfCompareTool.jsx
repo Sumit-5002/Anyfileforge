@@ -23,7 +23,7 @@ function PdfCompareTool({ tool, onFilesAdded: parentOnFilesAdded }) {
     const [processing, setProcessing] = useState(false);
     const [progress, setProgress] = useState(0);
     const [report, setReport] = useState(null);
-    const [searchTerm, setSearchTerm] = useState('');
+    const [, setSearchTerm] = useState('');
 
     const handleFilesSelected = (newFiles) => {
         setFiles(prev => [...prev, ...newFiles]);
@@ -81,14 +81,6 @@ function PdfCompareTool({ tool, onFilesAdded: parentOnFilesAdded }) {
             setProgress(0);
         }
     };
-
-    const filteredPages = report?.pages.filter(p => {
-        if (!searchTerm) return !p.isSame;
-        const s = searchTerm.toLowerCase();
-        return (p.pageNumber.toString().includes(s) ||
-            p.diff.added.some(w => w.toLowerCase().includes(s)) ||
-            p.diff.removed.some(w => w.toLowerCase().includes(s))) && !p.isSame;
-    }) || [];
 
     if (files.length === 0) {
         return <FileUploader tool={tool} onFilesSelected={handleFilesSelected} multiple={true} />;

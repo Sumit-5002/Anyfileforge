@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { Check, X, Zap, Crown, Rocket, LoaderCircle, CreditCard, Heart, Coffee, Shield } from 'lucide-react';
-import { useAuth } from '../../contexts/AuthContext';
-import userService from '../../services/userService';
+import { useAuth } from '../../contexts/useAuth';
 import SeoHead from '../../components/meta/SeoHead';
 import './PricingPage.css';
 
