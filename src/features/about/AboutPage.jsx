@@ -9,17 +9,17 @@ function AboutPage() {
         {
             icon: Shield,
             title: 'Offline-First Processing',
-            description: 'Offline mode is fully serverless and runs in your browser memory. Online server mode is optional for paid heavy workloads.'
+            description: 'Many tools run in your browser. Selected tools can send files to the AnyFileForge server for processing.'
         },
         {
             icon: Code,
             title: 'Open Source',
-            description: 'Audit our code on GitHub to verify offline-first processing and the boundaries of paid online server features.'
+            description: 'Audit our code on GitHub to review the tools that run locally and the operations that use the server.'
         },
         {
             icon: Lock,
             title: 'Controlled Data Retention',
-            description: 'Offline mode retains nothing on our servers. Online mode can optionally store results for future work if you choose paid storage.'
+            description: 'Offline files stay in your browser. Server mode uploads files for processing and does not provide saved-file storage.'
         },
         {
             icon: Users,
@@ -39,7 +39,7 @@ function AboutPage() {
         <>
             <SeoHead
                 title="About Us - AnyFileForge"
-                description="We are re-inventing file processing with free offline serverless tools and paid online server tools for large and advanced workloads."
+                description="AnyFileForge provides browser-based file tools and server processing for selected operations."
             />
             <div className="about-page bg-mesh">
                 {/* Hero Section */}
@@ -48,8 +48,8 @@ function AboutPage() {
                         <h1 className="page-title">Why AnyFileForge is Different</h1>
                         <p className="page-subtitle">
                             Most tools force cloud upload. We support both modes:
-                            <strong> free offline serverless processing</strong> and
-                            <strong> paid online server processing</strong> for large or advanced jobs.
+                            <strong> offline processing in your browser</strong> and
+                            <strong> server processing for selected tools</strong>.
                         </p>
                         <div className="dev-notice-box" style={{
                             marginTop: '24px',
@@ -63,7 +63,7 @@ function AboutPage() {
                             marginInline: 'auto',
                             textAlign: 'center'
                         }}>
-                            <strong>Beta Phase:</strong> Our mission is 100% Local-First. Currently, 70% of tools run entirely in-browser. We are engineering the remaining 30% to move from server-side to client-side WebAssembly.
+                            <strong>Beta Phase:</strong> Offline tools are available in the browser. Server Mode currently supports selected PDF and image operations; some listed features remain under development.
                         </div>
                     </div>
                 </section>
@@ -99,9 +99,9 @@ function AboutPage() {
                             <h3>AnyFileForge (Local)</h3>
                             <ul className="comparison-list">
                                 <li>✅ Free offline mode for local processing</li>
-                                <li>✅ Paid online mode for large/heavy processing</li>
-                                <li>✅ Cloud uploads (Drive/Dropbox/OneDrive) in online mode</li>
-                                <li>✅ Optional server storage only when requested</li>
+                                <li>✅ Server processing for selected PDF and image tools</li>
+                                <li>✅ Drive and Dropbox imports when their app keys are configured</li>
+                                <li>✅ Temporary uploads are cleaned up after processing</li>
                             </ul>
                         </div>
                     </div>
@@ -131,11 +131,11 @@ function AboutPage() {
                     <div className="faq-grid">
                         <div className="faq-item">
                             <h4>Do you keep a copy of my processed files?</h4>
-                            <p>Offline mode: no, files stay local. Online mode: we only retain files if you opt in to paid storage for future reuse.</p>
+                            <p>Offline files stay on your device. Server Mode uploads files for processing; temporary uploads are removed after processing, with cleanup for interrupted requests.</p>
                         </div>
                         <div className="faq-item">
                             <h4>Is it safe for company documents?</h4>
-                            <p>It's the safest method possible. Since data never crosses the network, it satisfies almost all corporate data sovereignty policies.</p>
+                            <p>Use Offline Mode when files must stay on your device. Server Mode sends files to the backend over HTTPS, so check your organization’s data rules before using it.</p>
                         </div>
                         <div className="faq-item">
                             <h4>What are the system requirements?</h4>

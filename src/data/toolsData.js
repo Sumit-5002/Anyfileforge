@@ -9,20 +9,28 @@ import {
 import ENGINEER_TOOLS from '../tools/engineer';
 import RESEARCHER_TOOLS from '../tools/researcher';
 
+// These tools have a frontend runner that is wired to a matching server API.
 const SERVER_MODE_TOOL_IDS = new Set([
-    'pdf-ocr',
-    'pdf-edit',
-    'pdf-protect',
-    'pdf-pdfa',
+    'pdf-merge',
+    'pdf-compress',
+    'image-compress',
+    'image-to-jpg',
+    'image-from-jpg',
+    'image-resize',
+    'image-crop',
     'html-to-image',
 ]);
+
+const SERVER_ONLY_TOOL_IDS = new Set(['pdf-pdfa']);
 
 const applyMode = (groups, defaultAccept = '*/*') => groups.map((group) => ({
     ...group,
     tools: group.tools.map((tool) => ({
         ...tool,
         accept: tool.accept || defaultAccept,
-        mode: 'serverless'
+        mode: 'serverless',
+        serverSupported: SERVER_MODE_TOOL_IDS.has(tool.id),
+        serverOnly: SERVER_ONLY_TOOL_IDS.has(tool.id)
     }))
 }));
 

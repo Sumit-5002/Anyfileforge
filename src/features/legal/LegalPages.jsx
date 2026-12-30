@@ -6,7 +6,7 @@ export function PrivacyPage() {
     const content = [
         {
             heading: 'Mode-Based Processing',
-            text: 'AnyFileForge supports two modes. Offline mode is serverless and processes files locally on your machine. Online mode uses server processing for large files and advanced workloads when you choose paid server features.'
+            text: 'AnyFileForge supports two modes. Offline mode processes files locally on your machine. Server Mode sends files to the backend for selected operations and requires signing in.'
         },
         {
             heading: 'Offline Privacy by Default',
@@ -109,7 +109,7 @@ export function SecurityPage() {
         },
         {
             heading: 'Zero File Logging',
-            text: 'We do not log, cache, or inspect the content of any file you process. In Online mode (paid plans), files are processed transiently and deleted immediately after your session. We never store file content unless you explicitly opt into paid server storage.',
+            text: 'Offline files stay on your device. Server Mode uploads files for processing; temporary uploads are deleted after the operation, with periodic cleanup for interrupted requests. AnyFileForge does not currently provide saved-file storage.',
         },
         {
             heading: 'Browser Storage Policy',

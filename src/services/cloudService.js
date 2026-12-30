@@ -8,6 +8,14 @@ const GOOGLE_API_KEY = import.meta.env.VITE_GOOGLE_API_KEY;
 const DROPBOX_APP_KEY = import.meta.env.VITE_DROPBOX_APP_KEY;
 
 const cloudService = {
+    isGoogleDriveConfigured() {
+        return Boolean(GOOGLE_CLIENT_ID && GOOGLE_API_KEY);
+    },
+
+    isDropboxConfigured() {
+        return Boolean(DROPBOX_APP_KEY);
+    },
+
     /**
      * Loads the Google Drive Picker
      * @returns {Promise<File[]>} - Selected files as File objects

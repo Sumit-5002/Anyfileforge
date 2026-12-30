@@ -38,6 +38,17 @@
     box-shadow: 0 10px 15px -3px rgba(var(--primary-rgb), 0.2);
 }
 
+.cloud-btn-circle:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+    box-shadow: none;
+}
+
+.cloud-btn-circle:disabled:hover {
+    transform: none;
+    border-color: var(--border-bright);
+}
+
 .cloud-btn-circle img {
     width: 24px;
     height: 24px;

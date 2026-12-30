@@ -7,6 +7,46 @@
     max-width: 1040px;
 }
 
+.tools-mode-control {
+    display: inline-flex;
+    gap: 4px;
+    margin-top: 20px;
+    padding: 4px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 999px;
+    background: var(--bg-surface);
+}
+
+.tools-mode-control__button {
+    min-height: 40px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 999px;
+    color: var(--text-secondary);
+    background: transparent;
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 750;
+    cursor: pointer;
+    transition: var(--transition-smooth);
+}
+
+.tools-mode-control__button:hover {
+    color: var(--text-primary);
+}
+
+.tools-mode-control__button.active {
+    color: #fff;
+    background: var(--primary-500);
+}
+
+.tools-mode-note {
+    margin: 8px auto 0;
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    text-align: center;
+}
+
 .tools-page-search {
     position: relative;
     width: min(100%, 560px);

@@ -40,7 +40,8 @@ function ToolDetailPage() {
     const queryMode = useMemo(() => searchParams.get('mode'), [searchParams]);
     const storedOnlineMode = useMemo(() => typeof window !== 'undefined' && window.localStorage.getItem('anyfileforge_mode') === 'online', []);
     const forceOnlineMode = queryMode === 'online' || (!queryMode && storedOnlineMode);
-    const effectiveTool = useMemo(() => forceOnlineMode ? { ...tool, mode: 'server' } : tool, [forceOnlineMode, tool]);
+    const canUseServerMode = Boolean(forceOnlineMode && tool?.serverSupported);
+    const effectiveTool = useMemo(() => tool ? { ...tool, mode: canUseServerMode ? 'server' : 'serverless' } : tool, [canUseServerMode, tool]);
     
     const isServerMode = effectiveTool?.mode === 'server';
     const canAccessOnline = isServerMode && Boolean(user);
@@ -90,19 +91,43 @@ function ToolDetailPage() {
                 </div>
 
                 <div className="uploader-wrapper fade-in shadow-2xl rounded-[40px] overflow-hidden">
-                    {isServerMode && forceOnlineMode && !canAccessOnline ? (
+                    {tool.serverOnly && !canUseServerMode ? (
+                        <div className="server-mode-card bg-slate-900 border border-white/5 p-12 text-center">
+                            <div className="server-mode-content">
+                                <Building size={56} className="text-primary-500 mx-auto mb-6" />
+                                <h2 className="text-2xl font-black italic tracking-tight text-white mb-4 uppercase">
+                                    {effectiveTool.serverSupported ? 'Server processing required' : 'Feature not ready'}
+                                </h2>
+                                <p className="text-slate-400 max-w-md mx-auto mb-8">
+                                    {effectiveTool.serverSupported
+                                        ? `${effectiveTool.name} currently runs on the AnyFileForge server. Select Server Mode from the Tools page and sign in to use it.`
+                                        : `${effectiveTool.name} is not available yet. The current server route only rewrites the PDF and does not verify PDF/A conformance.`}
+                                </p>
+                                <Link to={ROUTES.TOOLS} className="btn-primary-gradient px-8 py-3 rounded-2xl font-black uppercase text-xs">Choose Server Mode</Link>
+                            </div>
+                        </div>
+                    ) : isServerMode && !canAccessOnline ? (
                         <div className="login-gate bg-slate-900/50 backdrop-blur-xl p-12 text-center">
                             <div className="login-gate-content">
                                 < Crown size={48} className="text-primary-500 mx-auto mb-6" />
                                 <h2 className="text-2xl font-black italic tracking-tight text-white mb-4">AUTHENTICATION_FAILURE</h2>
                                 <p className="text-slate-400 max-w-sm mx-auto mb-8">
                                     Server-mode tools require an active account. 
-                                    Switch to **Offline Mode** or sign in to continue.
+                                    Sign in to continue with server processing. You can use Offline Mode without an account.
                                 </p>
                                 <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
                                     <Link to={ROUTES.LOGIN} className="btn-primary-gradient px-8 py-3 rounded-2xl w-full sm:w-auto font-black italic uppercase text-xs">Login</Link>
                                     <Link to="/signup" className="btn-secondary px-8 py-3 rounded-2xl w-full sm:w-auto font-bold text-xs">Create Account</Link>
                                 </div>
+                            </div>
+                        </div>
+                    ) : isServerMode && !serverAvailable ? (
+                        <div className="server-mode-card bg-slate-900 border border-white/5 p-12 text-center" role="status">
+                            <div className="server-mode-content">
+                                <Activity size={48} className="text-amber-400 mx-auto mb-6" />
+                                <h2 className="text-2xl font-black italic tracking-tight text-white mb-4 uppercase">Server is waking up</h2>
+                                <p className="text-slate-400 max-w-md mx-auto mb-8">Render may need a moment to start after inactivity. Refresh this page in a few seconds and try again.</p>
+                                <button type="button" className="btn-primary-gradient px-8 py-3 rounded-2xl font-black uppercase text-xs" onClick={() => window.location.reload()}>Retry connection</button>
                             </div>
                         </div>
                     ) : Runner ? (

@@ -4,7 +4,9 @@ import './ToolCard.css';
 
 function ToolCard({ tool, isSelected, onClick }) {
     const Icon = tool.icon;
-    const modeLabel = tool.mode === 'server' ? 'Server' : 'Serverless';
+    const modeLabel = tool.mode === 'server'
+        ? 'Server'
+        : (tool.onlineModeSelected && !tool.serverSupported ? 'Offline only' : 'Offline');
     const modeClass = tool.mode === 'server' ? 'mode-server' : 'mode-serverless';
 
     const isOnlineWorkspace = typeof window !== 'undefined' && window.localStorage.getItem('anyfileforge_mode') === 'online';
@@ -20,7 +22,7 @@ function ToolCard({ tool, isSelected, onClick }) {
                 <span
                     className={`mode-badge ${modeClass}`}
                     aria-label={tool.mode === 'server' ? (isOnlineWorkspace ? 'Server Enhanced' : 'Server Optimized (Better Results on Server)') : 'Works offline (serverless)'}
-                    title={tool.mode === 'server' ? (isOnlineWorkspace ? 'Server Enhanced' : 'Use Server for better result') : 'Works offline (serverless)'}
+                    title={tool.mode === 'server' ? 'Processed by the AnyFileForge server' : (tool.onlineModeSelected && !tool.serverSupported ? 'Server processing is not connected for this tool yet' : 'Processed in your browser')}
                 >
                     {tool.mode === 'server' && !isOnlineWorkspace ? 'Server Optimized' : modeLabel}
                 </span>

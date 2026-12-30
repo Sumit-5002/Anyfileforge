@@ -22,6 +22,12 @@ const CLOUD_SOURCES = [
 import cloudService from '../../services/cloudService';
 
 function CloudSourceOptions({ layout = 'side', onFilesSelected }) {
+    const isConfigured = (key) => {
+        if (key === 'gdrive') return cloudService.isGoogleDriveConfigured();
+        if (key === 'dropbox') return cloudService.isDropboxConfigured();
+        return false;
+    };
+
     const handleCloudPick = async (key) => {
         try {
             let files = [];
@@ -52,8 +58,9 @@ function CloudSourceOptions({ layout = 'side', onFilesSelected }) {
                     key={source.key}
                     type="button"
                     className={`cloud-btn-circle ${source.text ? 'cloud-btn-circle--text' : ''}`}
-                    title={`${source.name} (Online mode - Paid)`}
-                    aria-label={`Upload from ${source.name} (Online mode - Paid)`}
+                    disabled={!isConfigured(source.key)}
+                    title={isConfigured(source.key) ? `Choose files from ${source.name}` : `${source.name}: integration is not configured yet`}
+                    aria-label={isConfigured(source.key) ? `Upload from ${source.name}` : `${source.name} integration is not configured`}
                     onClick={() => handleCloudPick(source.key)}
                 >
                     {source.icon ? (
