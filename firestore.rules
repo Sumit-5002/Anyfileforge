@@ -1,63 +1,126 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Helper functions
     function isSignedIn() {
       return request.auth != null;
     }
-    
+
     function isOwner(userId) {
       return isSignedIn() && request.auth.uid == userId;
     }
 
-    // Users can read and write only their own profile
-    match /users/{userId} {
-      allow read: if isOwner(userId);
-      
-      allow create: if isOwner(userId)
-                    && request.resource.data.tier == 'free'
-                    && (!('role' in request.resource.data) || request.resource.data.role == 'user')
-                    && !('premiumSince' in request.resource.data);
-                    
-      allow update: if isOwner(userId)
-                    && (
-                      !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role', 'createdAt', 'tier', 'premiumSince'])
-                    );
-    }
-    
-    // Tools data (read-only for everyone)
-    match /public_tools/{toolId} {
-      allow read: if true;
+    function optionalString(data, key, maxLength) {
+      return !(key in data)
+        || data[key] == null
+        || (data[key] is string && data[key].size() <= maxLength);
     }
 
-    // Feedback submissions (write-only)
+    function validUserProfile(data) {
+      return data.keys().hasOnly([
+          'displayName', 'email', 'photoURL', 'role', 'institution',
+          'fieldOfStudy', 'primaryLanguage', 'tier', 'createdAt', 'lastLogin'
+        ])
+        && data.keys().hasAll(['tier', 'createdAt'])
+        && data.tier == 'free'
+        && optionalString(data, 'displayName', 100)
+        && optionalString(data, 'email', 254)
+        && optionalString(data, 'photoURL', 2048)
+        && optionalString(data, 'institution', 160)
+        && optionalString(data, 'fieldOfStudy', 160)
+        && optionalString(data, 'primaryLanguage', 80)
+        && optionalString(data, 'createdAt', 40)
+        && optionalString(data, 'lastLogin', 40)
+        && (!('role' in data) || data.role == 'user');
+    }
+
+    function validProject(data) {
+      return data.keys().hasOnly([
+          'name', 'description', 'ownerId', 'memberIds', 'createdAt', 'updatedAt', 'workflows'
+        ])
+        && data.keys().hasAll(['name', 'description', 'ownerId', 'memberIds', 'createdAt', 'updatedAt'])
+        && data.name is string
+        && data.name.size() > 0
+        && data.name.size() <= 100
+        && data.description is string
+        && data.description.size() <= 2000
+        && data.ownerId is string
+        && data.memberIds is list
+        && data.memberIds.size() > 0
+        && data.memberIds.size() <= 25
+        && data.memberIds.hasAll([data.ownerId])
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && (!('workflows' in data)
+          || (data.workflows is list && data.workflows.size() <= 20));
+    }
+
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+
+      allow create: if isOwner(userId)
+        && validUserProfile(request.resource.data);
+
+      allow update: if isOwner(userId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'displayName', 'photoURL', 'institution', 'fieldOfStudy', 'primaryLanguage', 'lastLogin'
+        ])
+        && optionalString(request.resource.data, 'displayName', 100)
+        && optionalString(request.resource.data, 'photoURL', 2048)
+        && optionalString(request.resource.data, 'institution', 160)
+        && optionalString(request.resource.data, 'fieldOfStudy', 160)
+        && optionalString(request.resource.data, 'primaryLanguage', 80)
+        && optionalString(request.resource.data, 'lastLogin', 40);
+    }
+
+    match /public_tools/{toolId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
     match /feedback/{feedbackId} {
-      allow create: if request.resource.data.name is string
-                    && request.resource.data.email is string
-                    && request.resource.data.message is string;
+      allow create: if request.resource.data.keys().hasOnly([
+          'name', 'email', 'message', 'createdAt', 'processed'
+        ])
+        && request.resource.data.keys().hasAll(['name', 'email', 'message', 'createdAt', 'processed'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 100
+        && request.resource.data.email is string
+        && request.resource.data.email.size() <= 254
+        && request.resource.data.message is string
+        && request.resource.data.message.size() > 0
+        && request.resource.data.message.size() <= 5000
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.processed == false;
       allow read, update, delete: if false;
     }
 
-    // Projects (members-only)
     match /projects/{projectId} {
       allow create: if isSignedIn()
-        && request.auth.uid == request.resource.data.ownerId
-        && request.auth.uid in request.resource.data.memberIds;
-      
-      allow read, delete: if isSignedIn()
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.memberIds == [request.auth.uid]
+        && validProject(request.resource.data);
+
+      allow read: if isSignedIn()
         && request.auth.uid in resource.data.memberIds;
-      
+
+      allow delete: if isSignedIn()
+        && request.auth.uid == resource.data.ownerId;
+
       allow update: if isSignedIn()
         && request.auth.uid in resource.data.memberIds
+        && validProject(request.resource.data)
         && request.resource.data.ownerId == resource.data.ownerId
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'name', 'description', 'updatedAt', 'workflows', 'memberIds'
+        ])
         && (
-           // Only the Owner can modify the member list
-           request.auth.uid == resource.data.ownerId || 
-           !request.resource.data.diff(resource.data).affectedKeys().hasAny(['memberIds'])
+          request.auth.uid == resource.data.ownerId
+          || request.resource.data.memberIds == resource.data.memberIds
         );
     }
 
-    // Default deny
     match /{document=**} {
       allow read, write: if false;
     }
