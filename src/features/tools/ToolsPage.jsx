@@ -1,5 +1,4 @@
 import React, { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import ToolCard from '../../components/ui/ToolCard';
 import { TOOLS } from '../../data/toolsData';
 import SeoHead from '../../components/meta/SeoHead';
@@ -8,7 +7,6 @@ import '../home/HomePage.css';
 import './ToolsPage.css';
 
 function ToolsPage() {
-    const navigate = useNavigate();
     const [activeCategory, setActiveCategory] = useState('all');
     const [searchQuery, setSearchQuery] = useState('');
     const [onlineMode, setOnlineMode] = useState(() => window.localStorage.getItem('anyfileforge_mode') === 'online');
@@ -137,7 +135,7 @@ function ToolsPage() {
                                                 mode: onlineMode && tool.serverSupported ? 'server' : 'serverless',
                                                 onlineModeSelected: onlineMode
                                             }}
-                                            onClick={() => navigate(`/tools/${tool.id}?mode=${onlineMode && tool.serverSupported ? 'online' : 'offline'}`)}
+                                            to={`/tools/${tool.id}?mode=${onlineMode && tool.serverSupported ? 'online' : 'offline'}`}
                                         />
                                     ))}
                                 </div>

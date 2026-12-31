@@ -18,8 +18,12 @@ export function PrivacyPage() {
             ]
         },
         {
-            heading: 'Third-Party Services',
-            text: 'We do not sell your personal information. We use minimal analytics to improve tool performance, but these never include your file content or metadata.'
+            heading: 'Advertising and Google AdSense',
+            text: 'We use Google AdSense to display ads. Google and its advertising partners may use cookies or similar technologies to store or access information on your device, measure ad performance, and, where permitted by your settings and local requirements, personalize ads based on your visits to this and other websites. Google may also process information such as your IP address and browser or device identifiers. You can manage ad personalization in Google Ads Settings and control cookies through your browser settings. Learn more in Google’s Privacy Policy: https://policies.google.com/privacy.'
+        },
+        {
+            heading: 'Firebase and Feedback',
+            text: 'We use Firebase Authentication for accounts, Firebase services to store account and feedback information, and Firebase Analytics to understand how the site is used. If you submit feedback, we receive the name, email address, message, and submission time you provide. These services may process technical identifiers and usage information. We do not send file contents to Firebase Analytics.'
         }
     ];
 

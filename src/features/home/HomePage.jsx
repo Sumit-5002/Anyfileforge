@@ -21,16 +21,11 @@ function HomePage() {
     const visibleGroups = (TOOLS[activeTab] || [])
         .filter((group) => group.tools.length > 0);
 
-    const handleToolSelect = (id) => {
-        // Enforce 100% Offline Mode for all individual tools
-        navigate(`/tools/${id}?mode=offline`);
-    };
-
     return (
         <>
             <SeoHead
-                title="AnyFileForge - The Ultimate Free File Processing Platform"
-                description="Free offline serverless tools for PDFs and images, plus paid online server mode for large files and advanced processing."
+                title="AnyFileForge | Free PDF Merge, Split, Compress & Image Tools"
+                description="Merge, split, compress, convert, and edit PDFs with AnyFileForge. Use free browser-based PDF and image tools, with local processing for supported tasks."
             />
             <div className="home-page bg-mesh">
                 {/* Hero Section */}
@@ -40,11 +35,9 @@ function HomePage() {
                             <Star size={14} fill="currentColor" />
                             <span>The Engineer's Choice for Any File</span>
                         </div>
-                        <h1 className="hero-title">
-                            {t('common.heroTitle')} <span className="forge-text">Files</span>
-                        </h1>
+                        <h1 className="hero-title">Free PDF &amp; Image Tools for Your Files</h1>
                         <p className="hero-subtitle">
-                            {t('common.heroSubtitle')}
+                            Merge, split, compress, convert, and edit PDFs, plus resize and optimize images. AnyFileForge offers free browser-based tools, with local processing for supported tasks.
                         </p>
                         <div className="hero-actions">
                             <button
@@ -132,7 +125,7 @@ function HomePage() {
                                                 ...tool,
                                                 mode: 'serverless'
                                             }}
-                                            onClick={() => handleToolSelect(tool.id)}
+                                            to={`/tools/${tool.id}?mode=offline`}
                                         />
                                     ))}
                                 </div>

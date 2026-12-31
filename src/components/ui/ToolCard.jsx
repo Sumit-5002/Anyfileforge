@@ -1,8 +1,9 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { Crown } from 'lucide-react';
 import './ToolCard.css';
 
-function ToolCard({ tool, isSelected, onClick }) {
+function ToolCard({ tool, isSelected, to }) {
     const Icon = tool.icon;
     const modeLabel = tool.mode === 'server'
         ? 'Server'
@@ -13,10 +14,9 @@ function ToolCard({ tool, isSelected, onClick }) {
     const showProBadge = tool.isPro && isOnlineWorkspace;
 
     return (
-        <button
+        <Link
             className={`tool-card card ${isSelected ? 'selected' : ''}`}
-            onClick={onClick}
-            type="button"
+            to={to}
         >
             {tool.mode && (
                 <span
@@ -43,7 +43,7 @@ function ToolCard({ tool, isSelected, onClick }) {
                     <span className="badge badge-success">Selected</span>
                 </span>
             )}
-        </button>
+        </Link>
     );
 }
 
