@@ -11,7 +11,7 @@ import {
     Bold, Italic, Code, Link, List, ListOrdered, Quote,
     Table, Minus, Hash, FileCode, Maximize2, Minimize2,
     FileUp, PenLine, Trash2, Sun, Moon, ListTree, Image as ImageIcon,
-    FileDown, Link2
+    FileDown, Link2, Share2
 } from 'lucide-react';
 import './MarkdownViewerTool.css';
 
@@ -231,6 +231,7 @@ export default function MarkdownViewerTool() {
     const [filename, setFilename] = useState('welcome.md');
     const [isDragging, setIsDragging] = useState(false);
     const [copied, setCopied] = useState(false);
+    const [shared, setShared] = useState(false);
     const [syncScroll, setSyncScroll] = useState(true);
     const [showToc, setShowToc] = useState(false);
     const [previewTheme, setPreviewTheme] = useState('dark'); // 'dark' | 'light'
@@ -365,6 +366,24 @@ export default function MarkdownViewerTool() {
         setCopied(true);
         setTimeout(() => setCopied(false), 2000);
     }, [content]);
+
+    const handleShare = useCallback(async () => {
+        if (!content) return;
+        try {
+            if (navigator.share) {
+                await navigator.share({
+                    title: filename || 'Markdown Document',
+                    text: content,
+                });
+            } else {
+                await navigator.clipboard.writeText(window.location.href);
+            }
+            setShared(true);
+            setTimeout(() => setShared(false), 2000);
+        } catch {
+            // Ignore user-cancelled share sheet
+        }
+    }, [content, filename]);
 
     const baseName = (filename || 'document').replace(/\.(md|markdown|txt|mdx)$/i, '');
 
@@ -594,6 +613,11 @@ ${renderedHtml}
                 <button className={`mdv-tool-btn ${copied ? 'success' : ''}`} onClick={handleCopy} title="Copy markdown source">
                     {copied ? <Check size={13} /> : <Copy size={13} />}
                     {copied ? 'Copied' : 'Copy'}
+                </button>
+
+                <button className={`mdv-tool-btn ${shared ? 'success' : ''}`} onClick={handleShare} title="Share document">
+                    {shared ? <Check size={13} /> : <Share2 size={13} />}
+                    {shared ? 'Shared' : 'Share'}
                 </button>
 
                 <button
