@@ -105,7 +105,7 @@ function WorkflowStep({ step, index, total, onRemove, onMoveUp, onMoveDown }) {
 export default function ProjectDetailPage() {
     const { id } = useParams();
     const navigate = useNavigate();
-    const { user } = useAuth();
+    const { user, loading: authLoading } = useAuth();
 
     const [project, setProject] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -124,6 +124,8 @@ export default function ProjectDetailPage() {
 
     /* load project */
     useEffect(() => {
+        if (authLoading) return;
+        let cancelled = false;
         const load = async () => {
             // Project workspaces require an authenticated member; send signed-out visitors to login.
             if (!user) {
@@ -136,19 +138,22 @@ export default function ProjectDetailPage() {
             // Catch Firestore and profile-read errors so the screen exits loading with a useful message.
             try {
                 const all = await projectService.listProjectsForUser(user.uid);
+                if (cancelled) return;
                 const found = all.find((p) => p.id === id);
                 if (!found) { navigate('/projects'); return; }
                 setProject(found);
                 setSavedWfs(found.workflows || []);
-                setMembers(await userService.getUsersByIds(found.memberIds || []));
+                const loadedMembers = await userService.getUsersByIds(found.memberIds || []);
+                if (!cancelled) setMembers(loadedMembers);
             } catch (err) {
-                setLoadError(err.message || 'Could not load this project.');
+                if (!cancelled) setLoadError(err.message || 'Could not load this project.');
             } finally {
-                setLoading(false);
+                if (!cancelled) setLoading(false);
             }
         };
         load();
-    }, [id, user, navigate]);
+        return () => { cancelled = true; };
+    }, [id, user, authLoading, navigate]);
 
     const handleInvite = async (e) => {
         e.preventDefault();

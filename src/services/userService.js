@@ -6,18 +6,20 @@ import { doc, getDoc, setDoc, updateDoc, deleteDoc } from 'firebase/firestore';
 const emailLookupId = (email) => encodeURIComponent(email.trim().toLowerCase());
 
 // Keep a small, readable profile separate from the private user document used by account settings.
-async function syncPublicProfile(user) {
+async function syncPublicProfile(user, overrides = {}) {
     const email = user.email?.trim();
     const profileRef = doc(db, 'public_profiles', user.uid);
     // Read the old profile so a changed email can have its previous lookup removed.
     const currentProfile = await getDoc(profileRef);
     const previousEmail = currentProfile.exists() ? currentProfile.data().email : null;
+    const displayName = overrides.displayName ?? user.displayName ?? '';
+    const photoURL = overrides.photoURL ?? user.photoURL ?? '';
 
     // Publish only the identity fields collaborators need; anonymous users keep an empty email.
     await setDoc(profileRef, {
         uid: user.uid,
-        displayName: user.displayName || '',
-        photoURL: user.photoURL || '',
+        displayName: String(displayName).slice(0, 100),
+        photoURL: String(photoURL).slice(0, 2048),
         email: email || ''
     });
 
@@ -46,24 +48,34 @@ const userService = {
     async syncUserProfile(user) {
         if (!user) return;
 
-        // Refresh the collaborator-visible record whenever authentication is restored.
-        await syncPublicProfile(user);
-
         const userRef = doc(db, 'users', user.uid);
         const userSnap = await getDoc(userRef);
+        let overrides = {};
 
         if (!userSnap.exists()) {
             await setDoc(userRef, {
-                displayName: user.displayName,
-                email: user.email,
-                photoURL: user.photoURL,
+                displayName: user.displayName || '',
+                email: user.email || '',
+                photoURL: user.photoURL || '',
                 tier: 'free',
                 createdAt: new Date().toISOString()
             });
         } else {
+            const existing = userSnap.data();
+            overrides = {
+                displayName: existing.displayName || user.displayName || '',
+                photoURL: existing.photoURL || user.photoURL || ''
+            };
             await updateDoc(userRef, {
                 lastLogin: new Date().toISOString()
             });
+        }
+
+        // Refresh the collaborator-visible record without blocking private profile sync if rules are pending.
+        try {
+            await syncPublicProfile(user, overrides);
+        } catch (error) {
+            console.warn('Public profile sync skipped:', error?.message || error);
         }
     },
 
@@ -85,11 +97,13 @@ const userService = {
      */
     async createUserProfile(user, additionalData = {}) {
         if (!user) return;
+        const displayName = additionalData.name || user.displayName || '';
+        const photoURL = user.photoURL || '';
         const userRef = doc(db, 'users', user.uid);
         await setDoc(userRef, {
-            displayName: additionalData.name || user.displayName || '',
-            email: user.email,
-            photoURL: user.photoURL || '',
+            displayName,
+            email: user.email || '',
+            photoURL,
             role: additionalData.role || 'user',
             institution: additionalData.institution || '',
             fieldOfStudy: additionalData.fieldOfStudy || '',
@@ -99,7 +113,11 @@ const userService = {
             lastLogin: new Date().toISOString()
         });
         // Create the public profile immediately so the new account can be invited by email.
-        await syncPublicProfile(user);
+        try {
+            await syncPublicProfile(user, { displayName, photoURL });
+        } catch (error) {
+            console.warn('Public profile sync skipped:', error?.message || error);
+        }
     },
 
     /**
@@ -123,6 +141,22 @@ const userService = {
     async updateUserProfile(uid, data) {
         const userRef = doc(db, 'users', uid);
         await updateDoc(userRef, data);
+
+        // Keep public collaborator display name/avatar in sync when edited on the profile page.
+        const publicUpdates = {};
+        if (typeof data.displayName === 'string') publicUpdates.displayName = data.displayName.slice(0, 100);
+        if (typeof data.photoURL === 'string') publicUpdates.photoURL = data.photoURL.slice(0, 2048);
+        if (Object.keys(publicUpdates).length > 0) {
+            try {
+                const publicRef = doc(db, 'public_profiles', uid);
+                const publicSnap = await getDoc(publicRef);
+                if (publicSnap.exists()) {
+                    await updateDoc(publicRef, publicUpdates);
+                }
+            } catch (error) {
+                console.warn('Public profile update skipped:', error?.message || error);
+            }
+        }
     },
 
     /**
@@ -134,8 +168,13 @@ const userService = {
         // Read individual public documents (rules allow get, not collection listing) and cap at project max.
         const uniqueIds = [...new Set(uids)].slice(0, 25);
         const profiles = await Promise.all(uniqueIds.map(async (uid) => {
-            const snap = await getDoc(doc(db, 'public_profiles', uid));
-            return snap.exists() ? { uid: snap.id, ...snap.data() } : { uid, displayName: 'Member' };
+            try {
+                const snap = await getDoc(doc(db, 'public_profiles', uid));
+                return snap.exists() ? { uid: snap.id, ...snap.data() } : { uid, displayName: 'Member' };
+            } catch (error) {
+                console.warn('Could not read public profile:', uid, error?.message || error);
+                return { uid, displayName: 'Member' };
+            }
         }));
         return profiles;
     }
