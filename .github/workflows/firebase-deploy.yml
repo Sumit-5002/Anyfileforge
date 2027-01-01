@@ -47,7 +47,8 @@ jobs:
           credentials_file="$(mktemp)"
           trap 'rm -f "$credentials_file"' EXIT
           printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$credentials_file"
-          GOOGLE_APPLICATION_CREDENTIALS="$credentials_file" npx --yes firebase-tools@14 deploy --only firestore:rules,storage --project "$FIREBASE_PROJECT_ID" --non-interactive
+          # Spark projects have no provisioned Firebase Storage bucket; deploy Firestore rules only.
+          GOOGLE_APPLICATION_CREDENTIALS="$credentials_file" npx --yes firebase-tools@14 deploy --only firestore:rules --project "$FIREBASE_PROJECT_ID" --non-interactive
 
       - name: Deploy to Firebase
         if: github.ref == 'refs/heads/main'
