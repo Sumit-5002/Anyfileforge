@@ -9,19 +9,10 @@ import {
 import ENGINEER_TOOLS from './engineerTools';
 import RESEARCHER_TOOLS from './researcherTools';
 
-// These tools have a frontend runner that is wired to a matching server API.
-const SERVER_MODE_TOOL_IDS = new Set([
-    'pdf-merge',
-    'pdf-compress',
-    'image-compress',
-    'image-to-jpg',
-    'image-from-jpg',
-    'image-resize',
-    'image-crop',
-    'html-to-image',
-]);
+// All file tools run 100% serverless in the browser; server/Firebase is reserved for auth, projects, and collaborators.
+const SERVER_MODE_TOOL_IDS = new Set();
 
-const SERVER_ONLY_TOOL_IDS = new Set(['pdf-pdfa']);
+const SERVER_ONLY_TOOL_IDS = new Set();
 
 const applyMode = (groups, defaultAccept = '*/*') => groups.map((group) => ({
     ...group,

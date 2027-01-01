@@ -93,6 +93,9 @@ function WorkflowStep({ step, index, total, onRemove, onMoveUp, onMoveDown }) {
             </div>
             <div className="step-status-badge">{statusIcon}</div>
             <div className="step-actions">
+                <Link to={`/tools/${step.id}`} className="btn btn-secondary" style={{ padding: '4px 10px', fontSize: '0.75rem' }} title={`Open ${step.name}`}>
+                    Open →
+                </Link>
                 <button onClick={() => onMoveUp(index)} disabled={index === 0} title="Move up">↑</button>
                 <button onClick={() => onMoveDown(index)} disabled={index === total - 1} title="Move down">↓</button>
                 <button onClick={() => onRemove(index)} className="step-remove" title="Remove"><Trash2 size={14} /></button>
@@ -221,30 +224,19 @@ export default function ProjectDetailPage() {
         });
     }, []);
 
-    /* simulate running the pipeline */
-    const runWorkflow = async () => {
+    /* guide collaborators through each saved step in order (files are processed inside each tool) */
+    const runWorkflow = () => {
         if (steps.length === 0) return;
         setIsRunning(true);
-        setRunLog([]);
-        const updated = steps.map((s) => ({ ...s, status: STEP_STATUS.idle }));
-        setSteps(updated);
-
-        for (let i = 0; i < updated.length; i++) {
-            setSteps((prev) =>
-                prev.map((s, idx) => idx === i ? { ...s, status: STEP_STATUS.running } : s)
-            );
-            setRunLog((prev) => [...prev, { type: 'info', msg: `Running step ${i + 1}: ${updated[i].name}…` }]);
-
-            /* simulate async processing delay */
-            await new Promise((r) => setTimeout(r, 900 + Math.random() * 600));
-
-            setSteps((prev) =>
-                prev.map((s, idx) => idx === i ? { ...s, status: STEP_STATUS.done } : s)
-            );
-            setRunLog((prev) => [...prev, { type: 'success', msg: `✓ Step ${i + 1} (${updated[i].name}) completed.` }]);
-        }
-
-        setRunLog((prev) => [...prev, { type: 'success', msg: '🎉 Workflow completed! Open each tool to process your actual files.' }]);
+        const checklist = steps.map((s) => ({ ...s, status: STEP_STATUS.done }));
+        setSteps(checklist);
+        setRunLog([
+            { type: 'info', msg: `Checklist ready (${steps.length} step${steps.length === 1 ? '' : 's'}). Files are processed privately inside each tool.` },
+            ...steps.map((s, i) => ({
+                type: 'success',
+                msg: `${i + 1}. Open "${s.name}" (${s.category}) → process your file → pass its output to step ${i + 2 <= steps.length ? i + 2 : 'finish'}.`
+            }))
+        ]);
         setIsRunning(false);
     };
 
@@ -314,8 +306,8 @@ export default function ProjectDetailPage() {
                     <section className="pd-workflow-section">
                         <div className="pd-section-header">
                             <div>
-                                <h2>⚙️ Workflow Builder</h2>
-                                <p>Build a multi-step file processing pipeline. Add tools, reorder them, then run.</p>
+                                <h2>⚙️ Workflow Checklist</h2>
+                                <p>Save an ordered team playbook of tools. Click <strong>Open →</strong> on each step to process your file locally in order.</p>
                             </div>
                             {editingName ? (
                                 <input
@@ -364,7 +356,7 @@ export default function ProjectDetailPage() {
                                 onClick={runWorkflow}
                                 disabled={steps.length === 0 || isRunning}
                             >
-                                <Play size={16} /> {isRunning ? 'Running…' : 'Run Workflow'}
+                                <Play size={16} /> {isRunning ? 'Preparing…' : 'Show Checklist'}
                             </button>
                             <button
                                 className="btn btn-ghost"

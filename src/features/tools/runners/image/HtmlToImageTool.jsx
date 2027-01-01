@@ -1,6 +1,5 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import imageService from '../../../../services/imageService';
-import serverProcessingService from '../../../../services/serverProcessingService';
 import FileUploader from '../../../../components/ui/FileUploader';
 import ToolWorkspace from '../common/ToolWorkspace';
 import { Globe, Info, Download } from 'lucide-react';
@@ -70,8 +69,6 @@ function HtmlToImageTool({ tool, onFilesAdded: parentOnFilesAdded }) {
     const [resultUrl, setResultUrl] = useState('');
     const [resultName, setResultName] = useState('');
 
-    const canCaptureUrl = useMemo(() => tool.mode === 'server', [tool.mode]);
-
     useEffect(() => () => {
         if (resultUrl) URL.revokeObjectURL(resultUrl);
     }, [resultUrl]);
@@ -88,11 +85,7 @@ function HtmlToImageTool({ tool, onFilesAdded: parentOnFilesAdded }) {
             let outputName;
 
             if (urlInput) {
-                if (!canCaptureUrl) {
-                    throw new Error('URL capture needs Online Server Mode. For Offline Mode, upload an HTML file instead.');
-                }
-                blob = await serverProcessingService.htmlToImage(urlInput, { format });
-                outputName = `webpage_capture.${format === 'svg' ? 'svg' : 'jpg'}`;
+                throw new Error('Remote URL capture is disabled because all tools run 100% locally in your browser. Save the webpage as .html and upload it below.');
             } else if (files.length > 0) {
                 blob = await convertHtmlFileToImage(files[0], format);
                 const base = files[0].name.replace(/\.[^/.]+$/, '');
@@ -142,7 +135,7 @@ function HtmlToImageTool({ tool, onFilesAdded: parentOnFilesAdded }) {
                         </select>
                     </div>
                     <p className="hint-text mt-3">
-                        URL capture uses server mode. HTML file upload works in both offline and online modes.
+                        Upload an HTML file to render it to an image locally in your browser. Remote URL capture is disabled for privacy.
                     </p>
                 </div>
             }

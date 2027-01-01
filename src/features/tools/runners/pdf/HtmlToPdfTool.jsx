@@ -18,7 +18,7 @@ function HtmlToPdfTool({ tool, onFilesAdded: parentOnFilesAdded }) {
 
     const handleProcess = async () => {
         if (urlInput) {
-            alert('URL conversion requires "Server Mode". Please switch to Online Mode in the tool header if available.');
+            alert('Remote URL capture is disabled because all tools run 100% locally in your browser. Save the webpage as an .html file and upload it below.');
             return;
         }
         if (files.length === 0) return;
@@ -43,7 +43,7 @@ function HtmlToPdfTool({ tool, onFilesAdded: parentOnFilesAdded }) {
                     <Globe size={48} color="var(--primary-500)" style={{ margin: '0 auto 20px' }} />
                     <h3>Enter Webpage URL</h3>
                     <p style={{ color: 'var(--text-secondary)', marginBottom: '24px' }}>
-                        Convert any public webpage to a PDF. (Requires Server Connection)
+                        Convert an uploaded HTML file to PDF locally in your browser. (Remote URL fetching is disabled for privacy.)
                     </p>
                     <div style={{ display: 'flex', gap: '12px', maxWidth: '500px', margin: '0 auto' }}>
                         <input
@@ -60,7 +60,7 @@ function HtmlToPdfTool({ tool, onFilesAdded: parentOnFilesAdded }) {
                     </div>
                     <div className="mt-3" style={{ fontSize: '0.9rem', color: 'var(--accent-yellow)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
                         <Info size={14} />
-                        Requires Online Server Mode
+                        Local Browser Mode — Upload an HTML File
                     </div>
                 </div>
 

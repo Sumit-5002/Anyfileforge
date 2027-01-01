@@ -31,7 +31,7 @@ renderer.code = function(arg1, arg2) {
     const escapedLang = (lang || 'text').replace(/"/g, '&quot;');
     return `<div class="mdv-code-block-wrap">
   <pre data-lang="${escapedLang}"><code class="hljs language-${escapedLang}">${highlighted}</code></pre>
-  <button class="mdv-copy-code-btn" onclick="(function(btn){var pre=btn.parentNode.querySelector('pre');navigator.clipboard.writeText(pre.innerText).then(function(){btn.textContent='Copied!';btn.classList.add('copied');setTimeout(function(){btn.textContent='Copy';btn.classList.remove('copied');},2000);});})(this)">Copy</button>
+  <button type="button" class="mdv-copy-code-btn">Copy</button>
 </div>`;
 };
 
@@ -517,6 +517,20 @@ ${renderedHtml}
                             {renderedHtml ? (
                                 <div
                                     className="mdv-preview-content"
+                                    onClick={(e) => {
+                                        const btn = e.target.closest?.('.mdv-copy-code-btn');
+                                        if (!btn) return;
+                                        const pre = btn.parentNode?.querySelector('pre');
+                                        if (!pre) return;
+                                        navigator.clipboard?.writeText(pre.innerText).then(() => {
+                                            btn.textContent = 'Copied!';
+                                            btn.classList.add('copied');
+                                            setTimeout(() => {
+                                                btn.textContent = 'Copy';
+                                                btn.classList.remove('copied');
+                                            }, 2000);
+                                        });
+                                    }}
                                     dangerouslySetInnerHTML={{ __html: renderedHtml }}
                                 />
                             ) : (

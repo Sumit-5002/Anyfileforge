@@ -27,7 +27,7 @@
         "pdf-lib": "^1.17.1",
         "pdfjs-dist": "^5.5.207",
         "qpdf-wasm-esm-embedded": "^1.1.1",
-        "sharp": "^0.33.0"
+        "sharp": "^0.35.6"
     },
     "devDependencies": {
         "nodemon": "^3.0.2",

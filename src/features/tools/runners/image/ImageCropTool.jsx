@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import imageService from '../../../../services/imageService';
-import serverProcessingService from '../../../../services/serverProcessingService';
 import FileUploader from '../../../../components/ui/FileUploader';
 import ToolWorkspace from '../common/ToolWorkspace';
 import FileThumbnail from '../../../../components/tools/shared/FileThumbnail';
@@ -143,13 +142,7 @@ function ImageCropTool({ tool, onFilesAdded: parentOnFilesAdded }) {
         setProgress(50);
         try {
             const normalizedQuality = Math.min(1, Math.max(0.1, Number(quality)));
-            const blob = tool.mode === 'server'
-                ? await serverProcessingService.cropImage(file, {
-                    ...cropData,
-                    format: format.replace('image/', ''),
-                    quality: Math.round(normalizedQuality * 100)
-                })
-                : await imageService.cropImage(file, cropData.x, cropData.y, cropData.width, cropData.height, format, normalizedQuality);
+            const blob = await imageService.cropImage(file, cropData.x, cropData.y, cropData.width, cropData.height, format, normalizedQuality);
 
             const outName = `${getBaseName(file.name)}_crop.${extension}`;
             setResults(prev => [...prev, {

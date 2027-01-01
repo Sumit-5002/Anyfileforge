@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import FileUploader from '../../../../components/ui/FileUploader';
 import ToolWorkspace from '../common/ToolWorkspace';
-import serverProcessingService from '../../../../services/serverProcessingService';
 import pdfService from '../../../../services/pdfService';
 import { FileClock, CircleCheck, Archive } from 'lucide-react';
 
@@ -20,9 +19,9 @@ function PdfPdfaTool({ tool, onFilesAdded }) {
         if (!file) return;
         setProcessing(true);
         try {
-            const blob = await serverProcessingService.convertToPdfA(file);
+            const data = await pdfService.rewritePDF(file);
             const baseName = file.name.replace(/\.[^/.]+$/, '');
-            pdfService.downloadBlob(blob, `${baseName}_pdfa.pdf`);
+            pdfService.downloadPDF(data, `${baseName}_archival.pdf`);
             setDone(true);
         } catch (error) {
             console.error('PDF/A conversion error:', error);
@@ -51,7 +50,7 @@ function PdfPdfaTool({ tool, onFilesAdded }) {
             sidebar={
                 <div className="sidebar-info">
                     <p className="tool-help">
-                        Server converts the PDF using compatibility rewrite settings suitable for archival workflows.
+                        Rewrites the PDF locally in your browser for cleaner archival compatibility. Files never leave your device. (Does not run external ISO PDF/A validation.)
                     </p>
                 </div>
             }

@@ -9,14 +9,6 @@ import './ToolsPage.css';
 function ToolsPage() {
     const [activeCategory, setActiveCategory] = useState('all');
     const [searchQuery, setSearchQuery] = useState('');
-    const [onlineMode, setOnlineMode] = useState(() => window.localStorage.getItem('anyfileforge_mode') === 'online');
-
-    const changeMode = (nextMode) => {
-        const isOnline = nextMode === 'online';
-        window.localStorage.setItem('anyfileforge_mode', isOnline ? 'online' : 'offline');
-        window.dispatchEvent(new CustomEvent('anyfileforge-mode-changed', { detail: { mode: nextMode } }));
-        setOnlineMode(isOnline);
-    };
 
     const mainCategories = [
         { id: 'all', name: 'All Tools', icon: <LayoutGrid size={20} /> },
@@ -70,31 +62,7 @@ function ToolsPage() {
                     <div className="showcase-header">
                         <h1 className="section-title text-center">All Tools</h1>
                         <p className="section-subtitle text-center">
-                            Choose where supported tools process your files. Server processing sends selected files to AnyFileForge for the operation.
-                        </p>
-
-                        <div className="tools-mode-control" role="group" aria-label="Processing mode">
-                            <button
-                                type="button"
-                                className={`tools-mode-control__button ${!onlineMode ? 'active' : ''}`}
-                                aria-pressed={!onlineMode}
-                                onClick={() => changeMode('offline')}
-                            >
-                                Offline
-                            </button>
-                            <button
-                                type="button"
-                                className={`tools-mode-control__button ${onlineMode ? 'active' : ''}`}
-                                aria-pressed={onlineMode}
-                                onClick={() => changeMode('online')}
-                            >
-                                Server mode
-                            </button>
-                        </div>
-                        <p className="tools-mode-note" aria-live="polite">
-                            {onlineMode
-                                ? 'Server mode is selected. It works with the tools marked Server; sign in when prompted.'
-                                : 'Offline mode keeps processing in your browser. Files stay on your device.'}
+                            Every tool runs locally in your browser. Your files stay private on your device — no server upload required.
                         </p>
 
                         <div className="tools-page-search">
@@ -130,12 +98,8 @@ function ToolsPage() {
                                     {section.tools.map((tool) => (
                                         <ToolCard
                                             key={tool.id}
-                                            tool={{
-                                                ...tool,
-                                                mode: onlineMode && tool.serverSupported ? 'server' : 'serverless',
-                                                onlineModeSelected: onlineMode
-                                            }}
-                                            to={`/tools/${tool.id}?mode=${onlineMode && tool.serverSupported ? 'online' : 'offline'}`}
+                                            tool={{ ...tool, mode: 'serverless' }}
+                                            to={`/tools/${tool.id}`}
                                         />
                                     ))}
                                 </div>

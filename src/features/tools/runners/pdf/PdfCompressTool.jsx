@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import pdfService from '../../../../services/pdfService';
-import serverProcessingService from '../../../../services/serverProcessingService';
 import FileUploader from '../../../../components/ui/FileUploader';
 import ToolWorkspace from '../common/ToolWorkspace';
 import { FileText, Zap, CheckCircle2, ShieldCheck, Settings, Eye, ChevronUp, ChevronDown } from 'lucide-react';
@@ -41,12 +40,9 @@ function PdfCompressTool({ tool, onFilesAdded: parentOnFilesAdded }) {
         setProcessing(true);
         setCompletedCount(0);
         try {
-            const quality = LEVELS.find(l => l.id === level).quality;
             for (let i = 0; i < files.length; i++) {
                 const f = files[i];
-                const data = tool.mode === 'server'
-                    ? await serverProcessingService.compressPDF(f, { quality })
-                    : await pdfService.rewritePDF(f);
+                const data = await pdfService.rewritePDF(f);
                 pdfService.downloadPDF(data, f.name.replace('.pdf', '_compressed.pdf'));
                 setCompletedCount(i + 1);
             }

@@ -1,6 +1,5 @@
 import React, { useState, useCallback } from 'react';
 import imageService from '../../../../services/imageService';
-import serverProcessingService from '../../../../services/serverProcessingService';
 import ToolWorkspace from '../common/ToolWorkspace';
 import FileUploader from '../../../../components/ui/FileUploader';
 import useParallelFileProcessor from '../../../../hooks/useParallelFileProcessor';
@@ -24,18 +23,13 @@ function ImageResizeTool({ tool, onFilesAdded: parentOnFilesAdded }) {
 
     const processFile = useCallback(async ({ file }) => {
         const normalizedQuality = Math.min(1, Math.max(0.1, Number(quality)));
-        const blob = tool.mode === 'server'
-            ? await serverProcessingService.resizeImage(file, {
-                width, height, unit, noEnlarge,
-                format: format.replace('image/', '')
-            })
-            : await imageService.resizeImageTo(file, width, height, {
-                keep: keepAspect,
-                fmt: format,
-                q: normalizedQuality,
-                noEnlarge,
-                unit
-            });
+        const blob = await imageService.resizeImageTo(file, width, height, {
+            keep: keepAspect,
+            fmt: format,
+            q: normalizedQuality,
+            noEnlarge,
+            unit
+        });
 
         const outName = `${getBaseName(file.name)}_resized.${extension}`;
         setResults(prev => [...prev, {
@@ -44,7 +38,7 @@ function ImageResizeTool({ tool, onFilesAdded: parentOnFilesAdded }) {
             data: blob,
             type: 'image'
         }]);
-    }, [tool.mode, width, height, unit, noEnlarge, format, keepAspect, quality, extension]);
+    }, [width, height, unit, noEnlarge, format, keepAspect, quality, extension]);
 
     const {
         files,

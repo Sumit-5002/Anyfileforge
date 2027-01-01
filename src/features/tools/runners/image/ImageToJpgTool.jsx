@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import imageService from '../../../../services/imageService';
-import serverProcessingService from '../../../../services/serverProcessingService';
 import FileUploader from '../../../../components/ui/FileUploader';
 import ToolWorkspace from '../common/ToolWorkspace';
 import useParallelFileProcessor from '../../../../hooks/useParallelFileProcessor';
@@ -14,12 +13,7 @@ function ImageToJpgTool({ tool, onFilesAdded: parentOnFilesAdded }) {
     const [preview, setPreview] = useState(null);
 
     const processFile = useCallback(async ({ file }) => {
-        const blob = tool.mode === 'server'
-            ? await serverProcessingService.convertImage(file, {
-                quality: Math.round(quality * 100),
-                format: 'jpeg'
-            })
-            : await imageService.convertImage(file, 'image/jpeg', quality);
+        const blob = await imageService.convertImage(file, 'image/jpeg', quality);
 
         const baseName = file.name.replace(/\.[^/.]+$/, '');
         const outName = `${baseName}.jpg`;
@@ -30,7 +24,7 @@ function ImageToJpgTool({ tool, onFilesAdded: parentOnFilesAdded }) {
             data: blob,
             type: 'image'
         }]);
-    }, [tool.mode, quality]);
+    }, [quality]);
 
     const {
         files,

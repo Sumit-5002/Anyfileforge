@@ -1,6 +1,5 @@
 import React, { useState, useCallback } from 'react';
 import imageService from '../../../../services/imageService';
-import serverProcessingService from '../../../../services/serverProcessingService';
 import FileUploader from '../../../../components/ui/FileUploader';
 import ToolWorkspace from '../common/ToolWorkspace';
 import useParallelFileProcessor from '../../../../hooks/useParallelFileProcessor';
@@ -32,9 +31,7 @@ function ImageCompressTool({ tool, onFilesAdded: parentOnFilesAdded }) {
      */
     const processFile = useCallback(async ({ file }) => {
         const quality = LEVELS.find(l => l.id === level).quality;
-        const blob = tool.mode === 'server'
-            ? await serverProcessingService.compressImage(file, { quality: Math.round(quality * 100), format: 'jpeg' })
-            : await imageService.convertImage(file, 'image/jpeg', quality);
+        const blob = await imageService.convertImage(file, 'image/jpeg', quality);
 
         const baseName = file.name.replace(/\.[^/.]+$/, '');
         const outName = `${baseName}_compressed.jpg`;
@@ -45,7 +42,7 @@ function ImageCompressTool({ tool, onFilesAdded: parentOnFilesAdded }) {
             data: blob,
             type: 'image'
         }]);
-    }, [tool.mode, level]);
+    }, [level]);
 
     const {
         files,

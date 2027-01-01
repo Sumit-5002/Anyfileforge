@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import pdfService from '../../../../services/pdfService';
-import serverProcessingService from '../../../../services/serverProcessingService';
 import FileUploader from '../../../../components/ui/FileUploader';
 import ToolWorkspace from '../common/ToolWorkspace';
 import { FileText, ArrowUpDown, ChevronUp, ChevronDown, Eye, X } from 'lucide-react';
@@ -50,9 +49,7 @@ function PdfMergeTool({ tool, onFilesAdded: parentOnFilesAdded }) {
         }
         setProcessing(true);
         try {
-            const data = tool.mode === 'server'
-                ? await serverProcessingService.mergePDFs(files)
-                : await pdfService.mergePDFs(files);
+            const data = await pdfService.mergePDFs(files);
 
             pdfService.downloadPDF(data, 'merged_document.pdf');
         } catch (error) {

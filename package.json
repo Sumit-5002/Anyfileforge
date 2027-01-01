@@ -14,16 +14,16 @@
     "alasql": "^4.17.0",
     "chart.js": "^4.5.1",
     "docx": "^9.6.0",
-    "firebase": "^12.9.0",
+    "firebase": "^13.5.1",
     "highlight.js": "^11.11.1",
     "html2canvas": "^1.4.1",
     "hyparquet": "^1.25.1",
-    "i18next": "^25.8.7",
+    "i18next": "^26.3.4",
     "i18next-browser-languagedetector": "^8.2.1",
     "jsfive": "^0.4.0",
     "jspdf": "^4.2.1",
     "jszip": "^3.10.1",
-    "katex": "^0.16.42",
+    "katex": "^0.19.7",
     "lucide-react": "^0.564.0",
     "mammoth": "^1.11.0",
     "marked": "^13.0.3",
@@ -39,7 +39,7 @@
     "react-router-dom": "^7.13.0",
     "tesseract.js": "^7.0.0",
     "vite-plugin-pwa": "^1.2.0",
-    "xlsx": "^0.18.5"
+    "xlsx": "npm:@e965/xlsx@0.20.3"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.1",

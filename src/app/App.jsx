@@ -1,7 +1,5 @@
-import React, { useEffect, lazy, Suspense } from 'react';
+import React, { lazy, Suspense } from 'react';
 import { Routes, Route, useLocation } from 'react-router-dom';
-import { useAuth } from '../contexts/useAuth';
-import serverProcessingService from '../services/serverProcessingService';
 import Header from '../components/layout/Header';
 import Footer from '../components/layout/Footer';
 import LoadingSpinner from '../components/ui/LoadingSpinner';
@@ -22,60 +20,16 @@ const ProjectsPage = lazy(() => import('../features/projects/ProjectsPage'));
 const ProjectDetailPage = lazy(() => import('../features/projects/ProjectDetailPage'));
 const NotFoundPage = lazy(() => import('../features/error/NotFoundPage'));
 
-
 // Lazy load named exports
 const PrivacyPage = lazy(() => import('../features/legal/LegalPages').then(m => ({ default: m.PrivacyPage })));
 const TermsPage = lazy(() => import('../features/legal/LegalPages').then(m => ({ default: m.TermsPage })));
 const LicensePage = lazy(() => import('../features/legal/LegalPages').then(m => ({ default: m.LicensePage })));
 const SecurityPage = lazy(() => import('../features/legal/LegalPages').then(m => ({ default: m.SecurityPage })));
 
-
-const PREMIUM_KEEP_ALIVE_MS = Number(import.meta.env.VITE_PREMIUM_KEEP_ALIVE_MS) || 8 * 60 * 1000;
-
 function App() {
-  const { userData } = useAuth();
   const location = useLocation();
   const isToolView = location.pathname.startsWith('/tools/') && location.pathname !== '/tools';
   const isFirebaseAuthPath = location.pathname.startsWith('/__/');
-
-  useEffect(() => {
-    if (isFirebaseAuthPath) return undefined;
-    if (userData?.tier !== 'supporter' && userData?.tier !== 'enterprise') return undefined;
-
-    const pingServer = async () => {
-      try {
-        const onlineMode = window.localStorage.getItem('anyfileforge_mode') === 'online';
-        if (!onlineMode) return;
-        await serverProcessingService.keepAlive();
-      } catch {
-        // Keep-alive should not block the UI on transient network failures.
-      }
-    };
-
-    pingServer();
-    const intervalId = window.setInterval(() => {
-      if (document.visibilityState === 'visible') {
-        pingServer();
-      }
-    }, PREMIUM_KEEP_ALIVE_MS);
-
-    const onFocus = () => {
-      pingServer();
-    };
-
-    const onModeChange = () => {
-      pingServer();
-    };
-
-    window.addEventListener('focus', onFocus);
-    window.addEventListener('anyfileforge-mode-changed', onModeChange);
-
-    return () => {
-      window.clearInterval(intervalId);
-      window.removeEventListener('focus', onFocus);
-      window.removeEventListener('anyfileforge-mode-changed', onModeChange);
-    };
-  }, [isFirebaseAuthPath, userData?.tier]);
 
   // Ignore Firebase internal auth paths to avoid showing the application shell.
   if (isFirebaseAuthPath) return null;
