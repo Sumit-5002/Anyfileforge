@@ -6,8 +6,8 @@ import {
     Maximize, Crop, RefreshCcw, Type, Smile,
     Eraser, EyeOff, Globe, Wand2, FileCode, Boxes, Music, Database, Activity
 } from 'lucide-react';
-import ENGINEER_TOOLS from '../tools/engineer';
-import RESEARCHER_TOOLS from '../tools/researcher';
+import ENGINEER_TOOLS from './engineerTools';
+import RESEARCHER_TOOLS from './researcherTools';
 
 // These tools have a frontend runner that is wired to a matching server API.
 const SERVER_MODE_TOOL_IDS = new Set([

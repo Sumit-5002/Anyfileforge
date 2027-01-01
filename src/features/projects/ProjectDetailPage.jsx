@@ -109,6 +109,7 @@ export default function ProjectDetailPage() {
 
     const [project, setProject] = useState(null);
     const [loading, setLoading] = useState(true);
+    const [loadError, setLoadError] = useState('');
     const [steps, setSteps] = useState([]);
     const [showPicker, setShowPicker] = useState(false);
     const [runLog, setRunLog] = useState([]);
@@ -124,20 +125,27 @@ export default function ProjectDetailPage() {
     /* load project */
     useEffect(() => {
         const load = async () => {
-            if (!user) return;
-            const all = await projectService.listProjectsForUser(user.uid);
-            const found = all.find((p) => p.id === id);
-            if (!found) { navigate('/projects'); return; }
-            setProject(found);
-            setSavedWfs(found.workflows || []);
-            
-            // Load member details
-            if (found.memberIds && found.memberIds.length > 0) {
-                const details = await userService.getUsersByIds(found.memberIds);
-                setMembers(details);
+            // Project workspaces require an authenticated member; send signed-out visitors to login.
+            if (!user) {
+                setLoading(false);
+                navigate('/login');
+                return;
             }
-            
-            setLoading(false);
+            setLoading(true);
+            setLoadError('');
+            // Catch Firestore and profile-read errors so the screen exits loading with a useful message.
+            try {
+                const all = await projectService.listProjectsForUser(user.uid);
+                const found = all.find((p) => p.id === id);
+                if (!found) { navigate('/projects'); return; }
+                setProject(found);
+                setSavedWfs(found.workflows || []);
+                setMembers(await userService.getUsersByIds(found.memberIds || []));
+            } catch (err) {
+                setLoadError(err.message || 'Could not load this project.');
+            } finally {
+                setLoading(false);
+            }
         };
         load();
     }, [id, user, navigate]);
@@ -153,17 +161,31 @@ export default function ProjectDetailPage() {
             setInviteMsg({ text: `Successfully added ${addedName}!`, type: 'success' });
             setInviteEmail('');
             
-            // Refresh member list
-            const updatedProject = await projectService.listProjectsForUser(user.uid).then(all => all.find(p => p.id === id));
-            if (updatedProject) {
-                setProject(updatedProject);
-                const details = await userService.getUsersByIds(updatedProject.memberIds);
-                setMembers(details);
-            }
+            await refreshMembers();
         } catch (err) {
             setInviteMsg({ text: err.message || 'Error adding member.', type: 'error' });
         } finally {
             setInviting(false);
+        }
+    };
+
+    // Re-read project membership and its public profiles after an invite or removal.
+    const refreshMembers = async () => {
+        const updatedProject = (await projectService.listProjectsForUser(user.uid)).find((p) => p.id === id);
+        if (!updatedProject) return;
+        setProject(updatedProject);
+        setMembers(await userService.getUsersByIds(updatedProject.memberIds || []));
+    };
+
+    // Keep the member list in sync after the owner removes a collaborator.
+    const handleRemoveMember = async (member) => {
+        setInviteMsg({ text: '', type: '' });
+        try {
+            await projectService.removeMember(id, member.uid);
+            await refreshMembers();
+            setInviteMsg({ text: `${member.displayName || member.email || 'Member'} was removed.`, type: 'success' });
+        } catch (err) {
+            setInviteMsg({ text: err.message || 'Could not remove this member.', type: 'error' });
         }
     };
 
@@ -250,6 +272,8 @@ export default function ProjectDetailPage() {
     };
 
     if (loading) return <div className="project-detail-loading"><Zap size={24} className="spin" /> Loading project…</div>;
+    // Show a recoverable error instead of leaving the project route blank after a failed read.
+    if (loadError) return <div className="project-detail-loading"><p>{loadError}</p><Link to="/projects">Back to Projects</Link></div>;
     if (!project) return null;
 
     return (
@@ -391,7 +415,8 @@ export default function ProjectDetailPage() {
                         <div className="pd-card">
                             <div className="sidebar-card-header">
                                 <h3>👥 Manage Team</h3>
-                                <span className="member-count-badge">{members.length}</span>
+                                {/* Count stored IDs, including members who have not synced a public profile yet. */}
+                                <span className="member-count-badge">{project.memberIds?.length || members.length}</span>
                             </div>
                             
                             <div className="member-list">
@@ -402,6 +427,12 @@ export default function ProjectDetailPage() {
                                             <span className="member-name">{m.displayName || 'Member'}</span>
                                             {m.uid === project.ownerId && <span className="owner-label">Owner</span>}
                                         </div>
+                                        {/* Only render removal controls for collaborators when the viewer is the owner. */}
+                                        {user?.uid === project.ownerId && m.uid !== project.ownerId && (
+                                            <button type="button" className="member-remove" onClick={() => handleRemoveMember(m)} title={`Remove ${m.displayName || 'member'}`} aria-label={`Remove ${m.displayName || 'member'}`}>
+                                                <X size={14} />
+                                            </button>
+                                        )}
                                     </div>
                                 ))}
                             </div>

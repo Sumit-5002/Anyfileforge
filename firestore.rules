@@ -33,6 +33,36 @@ service cloud.firestore {
         && (!('role' in data) || data.role == 'user');
     }
 
+    // Public profiles contain only the fields collaborators need to identify team members.
+    function validPublicProfile(data, userId) {
+      // Reject extra keys so private profile fields cannot be copied into this collection.
+      return data.keys().hasOnly(['uid', 'displayName', 'photoURL', 'email'])
+        // Require every public field so readers can rely on a consistent profile shape.
+        && data.keys().hasAll(['uid', 'displayName', 'photoURL', 'email'])
+        // Tie the document to its owner's authenticated UID to prevent impersonation.
+        && data.uid == userId
+        // Bound public strings to reasonable sizes and reject unexpected value types.
+        && data.displayName is string
+        && data.displayName.size() <= 100
+        && data.photoURL is string
+        && data.photoURL.size() <= 2048
+        && data.email is string
+        && data.email.size() <= 254
+        // Only let a user publish the email present in their Firebase auth token.
+        && data.email == request.auth.token.get('email', '');
+    }
+
+    // Email lookup records expose only their account UID and email, not private profile fields.
+    function validEmailLookup(data) {
+      return data.keys().hasOnly(['uid', 'email'])
+        && data.keys().hasAll(['uid', 'email'])
+        // Prevent one account from registering an email lookup for another account.
+        && data.uid == request.auth.uid
+        && data.email is string
+        && data.email.size() > 0
+        && data.email == request.auth.token.get('email', '');
+    }
+
     function validProject(data) {
       return data.keys().hasOnly([
           'name', 'description', 'ownerId', 'memberIds', 'createdAt', 'updatedAt', 'workflows'
@@ -70,6 +100,28 @@ service cloud.firestore {
         && optionalString(request.resource.data, 'fieldOfStudy', 160)
         && optionalString(request.resource.data, 'primaryLanguage', 80)
         && optionalString(request.resource.data, 'lastLogin', 40);
+    }
+
+    // Project members need only these limited profile fields. Private user
+    // documents remain readable by their owner only.
+    match /public_profiles/{userId} {
+      // Permit direct profile reads for team display, but block directory scans.
+      allow get: if isSignedIn();
+      allow list: if false;
+      // Only the matching signed-in user can create or refresh their public profile.
+      allow create, update: if isOwner(userId)
+        && validPublicProfile(request.resource.data, userId);
+      allow delete: if false;
+    }
+
+    // Direct lookups are allowed for signed-in users; collection listing is not.
+    match /user_email_lookup/{lookupId} {
+      allow get: if isSignedIn();
+      allow list: if false;
+      // Lookup writes must point back to the account whose auth token supplies the email.
+      allow create, update: if isSignedIn() && validEmailLookup(request.resource.data);
+      // A user may remove only their own stale email lookup after an email change.
+      allow delete: if isSignedIn() && resource.data.uid == request.auth.uid;
     }
 
     match /public_tools/{toolId} {

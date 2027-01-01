@@ -10,9 +10,11 @@ jobs:
   build_and_deploy:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      # Checkout v7 runs on Node 24, avoiding GitHub's retired Node 20 action runtime.
+      - uses: actions/checkout@v7
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        # Setup-node v7 also uses Node 24 internally; node-version below selects the app's build Node.
+        uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: 'npm'
@@ -49,7 +51,8 @@ jobs:
 
       - name: Deploy to Firebase
         if: github.ref == 'refs/heads/main'
-        uses: FirebaseExtended/action-hosting-deploy@v0
+        # v0.12.0 declares Node 24 and deploys the already-built Hosting bundle.
+        uses: FirebaseExtended/action-hosting-deploy@v0.12.0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}

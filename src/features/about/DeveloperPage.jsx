@@ -4,7 +4,7 @@ import SeoHead from '../../components/meta/SeoHead';
 import './DeveloperPage.css';
 
 function DeveloperPage() {
-    const profileImageSrc = `${import.meta.env.BASE_URL}PROFILE.png`;
+    const profileImageSrc = `${import.meta.env.BASE_URL}PROFILE.webp`;
 
     return (
         <>

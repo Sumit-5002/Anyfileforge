@@ -52,6 +52,11 @@ coverage/
 # Local tooling
 .qodo/
 dev-dist
+
+# Python caches (server/scripts)
+__pycache__/
+*.py[cod]
+
 # Others
 *.local
 *.suo

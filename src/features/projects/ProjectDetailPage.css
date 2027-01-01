@@ -751,6 +751,24 @@
     flex-direction: column;
 }
 
+/* Compact owner-only control for removing a collaborator from the team list. */
+.member-remove {
+    display: grid;
+    place-items: center; /* Center the Lucide X inside the button. */
+    width: 28px;
+    height: 28px;
+    border: 0; /* Remove default browser button styling. */
+    border-radius: 8px; /* Match the rounded project card controls. */
+    color: var(--text-muted); /* Keep the destructive action quiet until hover. */
+    background: transparent; /* Let the row surface show through. */
+    cursor: pointer; /* Signal that the icon is actionable. */
+}
+
+.member-remove:hover {
+    color: #f87171; /* Mark the action as destructive on hover. */
+    background: rgba(248, 113, 113, 0.1); /* Add a subtle hover target. */
+}
+
 .member-name {
     font-size: 0.85rem;
     font-weight: 600;
