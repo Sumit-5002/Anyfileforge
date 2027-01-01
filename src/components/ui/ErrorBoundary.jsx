@@ -22,6 +22,10 @@ class ErrorBoundary extends React.Component {
 
     render() {
         if (this.state.hasError) {
+            if (this.props.fallback) {
+                return this.props.fallback({ error: this.state.error, reset: this.handleReset });
+            }
+
             return (
                 <div className="error-boundary-container" style={{
                     padding: '2rem',
