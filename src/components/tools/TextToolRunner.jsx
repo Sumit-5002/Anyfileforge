@@ -282,7 +282,8 @@ function TextToolRunner({ tool }) {
                     {showRegexInputs && (
                         <div className="control-group">
                             {tool.serverSupported && (
-                                <div className="regex-input-wrapper flex items-center gap-2 mb-3">
+                                <>
+                                <div className="regex-input-wrapper flex items-center gap-2 mb-2">
                                     <span className="text-[10px] font-black uppercase tracking-widest opacity-50">Run in</span>
                                     <button
                                         type="button"
@@ -296,20 +297,23 @@ function TextToolRunner({ tool }) {
                                         disabled={isServerRegexRunning}
                                         onClick={() => { setRegexExecutionMode('server'); setOutput(''); setError(''); }}
                                     >Server</button>
-                                    {regexExecutionMode === 'server' && (
-                                        <>
-                                            <span className="text-[10px] opacity-50">Pattern and test text go to the backend. A sleeping free server may take about a minute to wake.</span>
-                                            <button
-                                                type="button"
-                                                className="btn btn-primary"
-                                                disabled={isServerRegexRunning || !regex || !input}
-                                                onClick={handleRun}
-                                            >
-                                                {isServerRegexRunning ? 'Testing…' : 'Test on server'}
-                                            </button>
-                                        </>
-                                    )}
                                 </div>
+                                {regexExecutionMode === 'server' && (
+                                    <div className="regex-input-wrapper flex items-center gap-2 mb-3" style={{ flexWrap: 'wrap' }}>
+                                        <span className="text-[10px] opacity-50" style={{ flex: '1 1 210px' }}>
+                                            Pattern and test text go to the backend. A sleeping free server may take about a minute to wake.
+                                        </span>
+                                        <button
+                                            type="button"
+                                            className="btn btn-primary"
+                                            disabled={isServerRegexRunning || !regex || !input}
+                                            onClick={handleRun}
+                                        >
+                                            {isServerRegexRunning ? 'Testing…' : 'Test on server'}
+                                        </button>
+                                    </div>
+                                )}
+                                </>
                             )}
                             <div className="regex-input-wrapper flex items-center">
                                 <span className="regex-slash text-xl opacity-30">/</span>
