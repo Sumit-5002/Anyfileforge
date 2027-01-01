@@ -1,0 +1,25 @@
+{
+  "common": {
+    "language": "اللغة",
+    "heroTitle": "أدوات مجانية لملفات PDF والصور",
+    "heroSubtitle": "ادمج ملفات PDF وقسّمها واضغطها وحوّلها وعدّلها، وحسّن الصور. تتم معالجة الملفات المدعومة في متصفحك.",
+    "exploreBtn": "استكشف كل الأدوات",
+    "pdfTools": "أدوات PDF",
+    "imageTools": "أدوات الصور",
+    "login": "تسجيل الدخول",
+    "signup": "إنشاء حساب",
+    "allTools": "كل الأدوات",
+    "startNow": "ابدأ الآن",
+    "upgrade": "الترقية إلى Premium",
+    "backToTools": "العودة إلى الأدوات",
+    "engineerTools": "أدوات المطورين",
+    "researcherTools": "أدوات البحث",
+    "projects": "المشاريع", "support": "الدعم", "profile": "الملف الشخصي", "logout": "تسجيل الخروج",
+    "menu": "القائمة", "close": "إغلاق", "myProjects": "مشاريعي", "help": "المساعدة",
+    "about": "حول الموقع", "developer": "المطور", "privacy": "الخصوصية", "terms": "الشروط",
+    "license": "الترخيص", "security": "الأمان", "allForgeTools": "كل أدوات Forge",
+    "dataForge": "أدوات البيانات", "feedback": "رأيك يهمنا", "feedbackDescription": "أخبرنا كيف نحسّن سير عملك.",
+    "namePlaceholder": "اسمك", "emailPlaceholder": "بريدك الإلكتروني", "messagePlaceholder": "اكتب رسالتك...",
+    "sendFeedback": "إرسال الملاحظات", "sending": "جارٍ الإرسال...", "feedbackSent": "شكرًا لملاحظاتك!", "features": "الميزات", "universalTools": "أدوات عامة"
+  }
+}

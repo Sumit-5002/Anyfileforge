@@ -35,9 +35,9 @@ function HomePage() {
                             <Star size={14} fill="currentColor" />
                             <span>The Engineer's Choice for Any File</span>
                         </div>
-                        <h1 className="hero-title">Free PDF &amp; Image Tools for Your Files</h1>
+                        <h1 className="hero-title">{t('common.heroTitle')}</h1>
                         <p className="hero-subtitle">
-                            Merge, split, compress, convert, and edit PDFs, plus resize and optimize images. AnyFileForge offers free browser-based tools, with local processing for supported tasks.
+                            {t('common.heroSubtitle')}
                         </p>
                         <div className="hero-actions">
                             <button
@@ -79,21 +79,21 @@ function HomePage() {
                                     onClick={() => setActiveTab('engineer')}
                                 >
                                     <Code size={20} />
-                                    Engineer Labs
+                                    {t('common.engineerTools', 'Engineer Labs')}
                                 </button>
                                 <button
                                     className={`tab-btn ${activeTab === 'researcher' ? 'active' : ''}`}
                                     onClick={() => setActiveTab('researcher')}
                                 >
                                     <FlaskConical size={20} />
-                                    Researcher
+                                    {t('common.researcherTools', 'Researcher')}
                                 </button>
                                 <button
                                     className={`tab-btn ${activeTab === 'media' ? 'active' : ''}`}
                                     onClick={() => setActiveTab('media')}
                                 >
                                     <Layers size={20} />
-                                    Universal
+                                    {t('common.universalTools', 'Universal')}
                                 </button>
                             </div>
 

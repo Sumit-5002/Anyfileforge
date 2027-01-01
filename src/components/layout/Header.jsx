@@ -7,6 +7,7 @@ import { TOOLS } from '../../data/toolsData';
 import InstallPwa from '../pwa/InstallPwa';
 import { useAuth } from '../../contexts/useAuth';
 import UserAvatar from '../ui/UserAvatar';
+import LANGUAGES from '../../config/languages';
 import './Header.css';
 
 const Logo = ({ onClick }) => (
@@ -28,7 +29,7 @@ const Logo = ({ onClick }) => (
 function Header() {
     const { isMobile } = useDeviceType();
     const { user, userData, logout } = useAuth();
-    const { i18n } = useTranslation();
+    const { i18n, t } = useTranslation();
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [isGridOpen, setIsGridOpen] = useState(false);
     const [activeDropdown, setActiveDropdown] = useState(null);
@@ -57,12 +58,6 @@ function Header() {
         setIsGridOpen(false);
     };
 
-    const mobileLanguageOptions = [
-        { code: 'en', label: 'English (US)' },
-        { code: 'es', label: 'Español (ES)' },
-        { code: 'hi', label: 'हिन्दी (IN)' }
-    ];
-
     return (
         <header className="header" onMouseLeave={() => !isMobile && setActiveDropdown(null)}>
             <div className="container header-container">
@@ -77,7 +72,7 @@ function Header() {
                         type="button"
                         className={`mobile-menu-btn ${isMenuOpen ? 'is-active' : ''}`}
                         onClick={() => { setIsMenuOpen(!isMenuOpen); setIsGridOpen(false); }}
-                        aria-label="Toggle menu"
+                        aria-label={t('common.menu', 'Toggle menu')}
                         aria-expanded={isMenuOpen}
                         aria-controls="mobile-nav-drawer"
                     >
@@ -92,7 +87,7 @@ function Header() {
                         type="button"
                         className={`mobile-grid-btn ${isGridOpen ? 'is-active' : ''}`}
                         onClick={() => { setIsGridOpen(!isGridOpen); setIsMenuOpen(false); }}
-                        aria-label="View all tools"
+                        aria-label={t('common.allForgeTools', 'View all tools')}
                         aria-expanded={isGridOpen}
                         aria-controls="mobile-tools-grid"
                     >
@@ -102,10 +97,10 @@ function Header() {
 
                 {/* Desktop Navigation */}
                 <nav className="desktop-nav">
-                    <Link to="/projects" className="nav-link bold">PROJECTS</Link>
+                    <Link to="/projects" className="nav-link bold">{t('common.projects', 'PROJECTS')}</Link>
                     <div className="nav-item-dropdown" onMouseEnter={() => !isMobile && setActiveDropdown('pdf')}>
                         <button className={`nav-link-btn ${activeDropdown === 'pdf' ? 'active' : ''}`} onClick={() => toggleDropdown('pdf')}>
-                            PDF SUITE <ChevronDown size={14} />
+                            {t('common.pdfTools', 'PDF SUITE')} <ChevronDown size={14} />
                         </button>
                         {activeDropdown === 'pdf' && (
                             <div className="mega-menu">
@@ -130,7 +125,7 @@ function Header() {
 
                     <div className="nav-item-dropdown" onMouseEnter={() => !isMobile && setActiveDropdown('image')}>
                         <button className={`nav-link-btn ${activeDropdown === 'image' ? 'active' : ''}`} onClick={() => toggleDropdown('image')}>
-                            IMAGE ENGINE <ChevronDown size={14} />
+                            {t('common.imageTools', 'IMAGE ENGINE')} <ChevronDown size={14} />
                         </button>
                         {activeDropdown === 'image' && (
                             <div className="mega-menu">
@@ -155,13 +150,13 @@ function Header() {
 
                     <div className="nav-item-dropdown" onMouseEnter={() => !isMobile && setActiveDropdown('data')}>
                         <button className={`nav-link-btn ${activeDropdown === 'data' ? 'active' : ''}`} onClick={() => toggleDropdown('data')}>
-                            DATA FORGE <ChevronDown size={14} />
+                            {t('common.dataForge', 'DATA FORGE')} <ChevronDown size={14} />
                         </button>
                         {activeDropdown === 'data' && (
                             <div className="mega-menu">
                                 <div className="mega-menu-grid">
                                     <div className="mega-col">
-                                        <h4 className="mega-title">ENGINEER TOOLS</h4>
+                                        <h4 className="mega-title">{t('common.engineerTools', 'ENGINEER TOOLS')}</h4>
                                         {TOOLS.engineer?.flatMap(cat => cat.tools || []).map(tool => (
                                             <Link key={tool.id} to={`/tools/${tool.id}`} className="mega-item" onClick={() => setActiveDropdown(null)}>
                                                 <div className="mega-icon-wrapper" style={{ color: tool.color }}>
@@ -172,7 +167,7 @@ function Header() {
                                         ))}
                                     </div>
                                     <div className="mega-col">
-                                        <h4 className="mega-title">RESEARCHER TOOLS</h4>
+                                        <h4 className="mega-title">{t('common.researcherTools', 'RESEARCHER TOOLS')}</h4>
                                         {TOOLS.researcher?.flatMap(cat => cat.tools || []).map(tool => (
                                             <Link key={tool.id} to={`/tools/${tool.id}`} className="mega-item" onClick={() => setActiveDropdown(null)}>
                                                 <div className="mega-icon-wrapper" style={{ color: tool.color }}>
@@ -187,23 +182,36 @@ function Header() {
                         )}
                     </div>
 
-                    <Link to="/support" className="nav-link bold">SUPPORT</Link>
+                    <Link to="/support" className="nav-link bold">{t('common.support', 'SUPPORT')}</Link>
                 </nav>
 
                 <div className="header-actions">
                     <InstallPwa />
+                    <label className="header-language-picker">
+                        <Globe size={16} aria-hidden="true" />
+                        <span className="sr-only">{t('common.language', 'Language')}</span>
+                        <select
+                            aria-label={t('common.language', 'Language')}
+                            value={i18n.resolvedLanguage || i18n.language?.split('-')[0] || 'en'}
+                            onChange={(event) => i18n.changeLanguage(event.target.value)}
+                        >
+                            {LANGUAGES.map(({ code, label }) => (
+                                <option key={code} value={code}>{label}</option>
+                            ))}
+                        </select>
+                    </label>
                     {user ? (
                         <>
-                            <Link to="/profile" className="nav-link login-link">Profile</Link>
+                            <Link to="/profile" className="nav-link login-link">{t('common.profile', 'Profile')}</Link>
                             <button className="btn btn-secondary logout-btn flex items-center gap-2" onClick={logout}>
                                 <LogOut size={16} />
-                                <span>Logout</span>
+                                <span>{t('common.logout', 'Logout')}</span>
                             </button>
                         </>
                     ) : (
                         <>
-                            <Link to="/login" className="nav-link login-link">Login</Link>
-                            <Link to="/signup" className="btn btn-primary signup-btn">Sign up</Link>
+                            <Link to="/login" className="nav-link login-link">{t('common.login', 'Login')}</Link>
+                            <Link to="/signup" className="btn btn-primary signup-btn">{t('common.signup', 'Sign up')}</Link>
                         </>
                     )}
                 </div>
@@ -214,8 +222,8 @@ function Header() {
                 <div className="mobile-nav-overlay" onClick={() => setIsMenuOpen(false)}>
                     <div id="mobile-nav-drawer" className="mobile-nav-slide-up" onClick={(e) => e.stopPropagation()}>
                         <div className="mobile-nav-top">
-                            <span className="mobile-nav-brand">Menu</span>
-                            <button type="button" className="mobile-nav-close" onClick={() => setIsMenuOpen(false)} aria-label="Close menu">
+                            <span className="mobile-nav-brand">{t('common.menu', 'Menu')}</span>
+                            <button type="button" className="mobile-nav-close" onClick={() => setIsMenuOpen(false)} aria-label={t('common.close', 'Close menu')}>
                                 <X size={24} />
                             </button>
                         </div>
@@ -226,7 +234,7 @@ function Header() {
                                 <div className="menu-comp__section">
                                     <Link to="/projects" className="navbar__item" onClick={() => setIsMenuOpen(false)}>
                                         <div className="navbar__item__icon"><Layers size={20} /></div>
-                                        <div className="navbar__item__title">My Projects</div>
+                                        <div className="navbar__item__title">{t('common.myProjects', 'My Projects')}</div>
                                         <div className="navbar__item__go"><ChevronRight size={16} /></div>
                                     </Link>
                                 </div>
@@ -289,19 +297,19 @@ function Header() {
 
                                     <Link to="/support" className="navbar__item navbar__item--xs" onClick={() => setIsMenuOpen(false)}>
                                         <div className="navbar__item__icon"><Heart size={18} /></div>
-                                        <div className="navbar__item__title">Support</div>
+                                        <div className="navbar__item__title">{t('common.support', 'Support')}</div>
                                     </Link>
                                     <Link to="/privacy" className="navbar__item navbar__item--xs" onClick={() => setIsMenuOpen(false)}>
                                         <div className="navbar__item__icon"><ShieldCheck size={18} /></div>
-                                        <div className="navbar__item__title">Security</div>
+                                        <div className="navbar__item__title">{t('common.security', 'Security')}</div>
                                     </Link>
                                     <Link to="/tools" className="navbar__item navbar__item--xs" onClick={() => setIsMenuOpen(false)}>
                                         <div className="navbar__item__icon"><LayoutGrid size={18} /></div>
-                                        <div className="navbar__item__title">Features</div>
+                                        <div className="navbar__item__title">{t('common.features', 'Features')}</div>
                                     </Link>
                                     <Link to="/about" className="navbar__item navbar__item--xs" onClick={() => setIsMenuOpen(false)}>
                                         <div className="navbar__item__icon"><Info size={18} /></div>
-                                        <div className="navbar__item__title">About us</div>
+                                        <div className="navbar__item__title">{t('common.about', 'About us')}</div>
                                     </Link>
 
                                     <div className="divider"></div>
@@ -316,30 +324,30 @@ function Header() {
                                         aria-expanded={isHelpOpen}
                                     >
                                         <div className="navbar__item__icon"><CircleHelp size={18} /></div>
-                                        <div className="navbar__item__title">Help</div>
+                                        <div className="navbar__item__title">{t('common.help', 'Help')}</div>
                                         <div className={`navbar__item__go ${isHelpOpen ? 'is-open' : ''}`}><ChevronDown size={16} /></div>
                                     </button>
                                     {isHelpOpen && (
                                         <div className="mobile-submenu">
                                             <Link to="/about" className="navbar__item navbar__item--xs mobile-submenu__item" onClick={() => { setIsMenuOpen(false); setIsHelpOpen(false); }}>
                                                 <div className="navbar__item__icon"><Info size={18} /></div>
-                                                <div className="navbar__item__title">About</div>
+                                                <div className="navbar__item__title">{t('common.about', 'About')}</div>
                                             </Link>
                                             <Link to="/dev" className="navbar__item navbar__item--xs mobile-submenu__item" onClick={() => { setIsMenuOpen(false); setIsHelpOpen(false); }}>
                                                 <div className="navbar__item__icon"><User size={18} /></div>
-                                                <div className="navbar__item__title">Developer</div>
+                                                <div className="navbar__item__title">{t('common.developer', 'Developer')}</div>
                                             </Link>
                                             <Link to="/privacy" className="navbar__item navbar__item--xs mobile-submenu__item" onClick={() => { setIsMenuOpen(false); setIsHelpOpen(false); }}>
                                                 <div className="navbar__item__icon"><Lock size={18} /></div>
-                                                <div className="navbar__item__title">Privacy</div>
+                                                <div className="navbar__item__title">{t('common.privacy', 'Privacy')}</div>
                                             </Link>
                                             <Link to="/terms" className="navbar__item navbar__item--xs mobile-submenu__item" onClick={() => { setIsMenuOpen(false); setIsHelpOpen(false); }}>
                                                 <div className="navbar__item__icon"><FileText size={18} /></div>
-                                                <div className="navbar__item__title">Terms</div>
+                                                <div className="navbar__item__title">{t('common.terms', 'Terms')}</div>
                                             </Link>
                                             <Link to="/license" className="navbar__item navbar__item--xs mobile-submenu__item" onClick={() => { setIsMenuOpen(false); setIsHelpOpen(false); }}>
                                                 <div className="navbar__item__icon"><Crown size={18} /></div>
-                                                <div className="navbar__item__title">License</div>
+                                                <div className="navbar__item__title">{t('common.license', 'License')}</div>
                                             </Link>
                                         </div>
                                     )}
@@ -354,12 +362,12 @@ function Header() {
                                         aria-expanded={isLanguageOpen}
                                     >
                                         <div className="navbar__item__icon"><Globe size={18} /></div>
-                                        <div className="navbar__item__title">Language</div>
+                                        <div className="navbar__item__title">{t('common.language', 'Language')}</div>
                                         <div className={`navbar__item__go ${isLanguageOpen ? 'is-open' : ''}`}><ChevronDown size={16} /></div>
                                     </button>
                                     {isLanguageOpen && (
                                         <div className="mobile-submenu">
-                                            {mobileLanguageOptions.map((opt) => (
+                                            {LANGUAGES.map((opt) => (
                                                 <button
                                                     key={opt.code}
                                                     type="button"
@@ -386,13 +394,13 @@ function Header() {
                                             </Link>
                                             <button className="btn btn-secondary btn-full logout-btn mt-8 flex items-center justify-center gap-2" onClick={() => { logout(); setIsMenuOpen(false); }}>
                                                 <LogOut size={20}/>
-                                                <span>Logout</span>
+                                                <span>{t('common.logout', 'Logout')}</span>
                                             </button>
                                         </div>
                                     ) : (
                                         <div className="mobile-auth-buttons">
-                                            <Link to="/login" className="btn btn-secondary btn-full" onClick={() => setIsMenuOpen(false)}>Login</Link>
-                                            <Link to="/signup" className="btn btn-primary btn-full mt-12" onClick={() => setIsMenuOpen(false)}>Sign Up for Free</Link>
+                                            <Link to="/login" className="btn btn-secondary btn-full" onClick={() => setIsMenuOpen(false)}>{t('common.login', 'Login')}</Link>
+                                            <Link to="/signup" className="btn btn-primary btn-full mt-12" onClick={() => setIsMenuOpen(false)}>{t('common.signup', 'Sign Up')}</Link>
                                         </div>
                                     )}
                                 </div>
@@ -407,8 +415,8 @@ function Header() {
                 <div className="mobile-grid-overlay" onClick={() => setIsGridOpen(false)}>
                     <div id="mobile-tools-grid" className="mobile-grid-content" onClick={(e) => e.stopPropagation()}>
                         <div className="mobile-grid-header">
-                            <span className="grid-title">All Forge Tools</span>
-                            <button type="button" className="grid-close" onClick={() => setIsGridOpen(false)} aria-label="Close tools grid"><X size={24} /></button>
+                            <span className="grid-title">{t('common.allForgeTools', 'All Forge Tools')}</span>
+                            <button type="button" className="grid-close" onClick={() => setIsGridOpen(false)} aria-label={t('common.close', 'Close')}><X size={24} /></button>
                         </div>
                         <div className="grid-scroll-body">
                             <ul className="grid-suite-list">

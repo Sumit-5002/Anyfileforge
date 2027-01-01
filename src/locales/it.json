@@ -1,0 +1,26 @@
+{
+  "common": {
+    "language": "Lingua",
+    "heroTitle": "Strumenti PDF e immagini gratuiti per i tuoi file",
+    "heroSubtitle": "Unisci, dividi, comprimi, converti e modifica PDF; ridimensiona e ottimizza immagini. Gli strumenti supportati elaborano i file nel browser.",
+    "exploreBtn": "Esplora tutti gli strumenti",
+    "pdfTools": "Strumenti PDF",
+    "imageTools": "Strumenti immagine",
+    "login": "Accedi",
+    "signup": "Registrati",
+    "allTools": "Tutti gli strumenti",
+    "startNow": "Inizia ora",
+    "upgrade": "Passa a Premium",
+    "backToTools": "Torna agli strumenti",
+    "engineerTools": "Strumenti per sviluppatori",
+    "researcherTools": "Strumenti di ricerca",
+    "projects": "Progetti", "support": "Assistenza", "profile": "Profilo", "logout": "Esci",
+    "menu": "Menu", "close": "Chiudi", "myProjects": "I miei progetti", "help": "Aiuto",
+    "about": "Informazioni", "developer": "Sviluppatore", "privacy": "Privacy", "terms": "Termini",
+    "license": "Licenza", "security": "Sicurezza", "allForgeTools": "Tutti gli strumenti Forge",
+    "dataForge": "Strumenti dati", "feedback": "La tua opinione conta",
+    "feedbackDescription": "Dicci come possiamo velocizzare il tuo lavoro.", "namePlaceholder": "Il tuo nome",
+    "emailPlaceholder": "La tua email", "messagePlaceholder": "Scrivi un messaggio...",
+    "sendFeedback": "Invia feedback", "sending": "Invio...", "feedbackSent": "Grazie per il feedback!", "features": "Funzionalità", "universalTools": "Strumenti universali"
+  }
+}

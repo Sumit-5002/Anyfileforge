@@ -4,10 +4,11 @@ import { useTranslation } from 'react-i18next';
 import { Github, Twitter, Mail, Heart, Send, LoaderCircle, CircleCheck, Globe, Linkedin } from 'lucide-react';
 import feedbackService from '../../services/feedbackService';
 import ROUTES from '../../config/routes';
+import LANGUAGES from '../../config/languages';
 import './Footer.css';
 
 function Footer() {
-    const { i18n } = useTranslation();
+    const { i18n, t } = useTranslation();
     const [formData, setFormData] = useState({
         name: '',
         email: '',
@@ -56,8 +57,8 @@ function Footer() {
                 {/* Visual Feedback Section */}
                 <div className="feedback-card fade-in">
                     <div className="feedback-info">
-                        <h2>We Value Your <span className="forge-text">Feedback</span></h2>
-                        <p>AnyFileForge is built for the global research community. Tell us how we can make your workflow faster.</p>
+                        <h2>{t('common.feedback', 'We Value Your Feedback')}</h2>
+                        <p>{t('common.feedbackDescription', 'AnyFileForge is built for the global research community. Tell us how we can make your workflow faster.')}</p>
                         <ul className="feedback-benefits">
                             <li><CircleCheck size={14} /> Open source contributions welcome</li>
                             <li><CircleCheck size={14} /> Feature requests prioritized</li>
@@ -73,7 +74,7 @@ function Footer() {
                                     name="name"
                                     value={formData.name}
                                     onChange={handleChange}
-                                    placeholder="Your Name"
+                                    placeholder={t('common.namePlaceholder', 'Your Name')}
                                     required
                                 />
                             </div>
@@ -83,7 +84,7 @@ function Footer() {
                                     name="email"
                                     value={formData.email}
                                     onChange={handleChange}
-                                    placeholder="Your Email"
+                                    placeholder={t('common.emailPlaceholder', 'Your Email')}
                                     required
                                 />
                             </div>
@@ -93,7 +94,7 @@ function Footer() {
                                 name="message"
                                 value={formData.message}
                                 onChange={handleChange}
-                                placeholder="Tell us what you think..."
+                                placeholder={t('common.messagePlaceholder', 'Tell us what you think...')}
                                 required
                                 rows="3"
                             />
@@ -104,7 +105,7 @@ function Footer() {
                             disabled={status === 'submitting' || status === 'success'}
                         >
                             {status === 'submitting' ? <LoaderCircle className="spinning" size={18} /> : status === 'success' ? <CircleCheck size={18} /> : <Send size={18} />}
-                            {status === 'submitting' ? 'Processing...' : status === 'success' ? 'Sent Successfully!' : 'Send Feedback'}
+                            {status === 'submitting' ? t('common.sending', 'Processing...') : status === 'success' ? t('common.feedbackSent', 'Sent Successfully!') : t('common.sendFeedback', 'Send Feedback')}
                         </button>
                     </form>
                 </div>
@@ -145,19 +146,19 @@ function Footer() {
 
                     {/* Language Switcher */}
                     <div className="footer-section">
-                        <h3 className="footer-heading">Localization</h3>
+                        <h3 className="footer-heading">{t('common.language', 'Language')}</h3>
                         <div className="lang-switcher">
                             <Globe size={18} className="lang-icon" />
                             <label htmlFor="footer-lang-select" className="sr-only">Select language</label>
                             <select
                                 id="footer-lang-select"
                                 onChange={(e) => changeLanguage(e.target.value)}
-                                value={i18n.language}
+                                value={i18n.resolvedLanguage || i18n.language?.split('-')[0] || 'en'}
                                 className="lang-select"
                             >
-                                <option value="en">English (US)</option>
-                                <option value="es">Español (ES)</option>
-                                <option value="hi">हिन्दी (IN)</option>
+                                {LANGUAGES.map(({ code, label }) => (
+                                    <option key={code} value={code}>{label}</option>
+                                ))}
                             </select>
                         </div>
                     </div>

@@ -1,5 +1,6 @@
 {
     "common": {
+        "language": "Idioma",
         "heroTitle": "Todas las herramientas que necesitas para trabajar con archivos en un solo lugar",
         "heroSubtitle": "Gratuito, de código abierto y 100% privado. Todo el procesamiento ocurre en tu navegador; ningún dato sale de tu dispositivo.",
         "exploreBtn": "Explorar herramientas",
@@ -9,6 +10,35 @@
         "signup": "Registrarse",
         "allTools": "Todas las herramientas",
         "startNow": "Empezar ahora",
-        "upgrade": "Mejorar a Premium"
+        "upgrade": "Mejorar a Premium",
+        "backToTools": "Volver a las herramientas",
+        "engineerTools": "Herramientas de ingeniería",
+        "researcherTools": "Investigación",
+        "projects": "Proyectos",
+        "support": "Soporte",
+        "profile": "Perfil",
+        "logout": "Cerrar sesión",
+        "menu": "Menú",
+        "close": "Cerrar",
+        "myProjects": "Mis proyectos",
+        "help": "Ayuda",
+        "about": "Acerca de",
+        "developer": "Desarrollador",
+        "privacy": "Privacidad",
+        "terms": "Términos",
+        "license": "Licencia",
+        "security": "Seguridad",
+        "allForgeTools": "Todas las herramientas",
+        "dataForge": "Herramientas de datos",
+        "feedback": "Tu opinión nos importa",
+        "feedbackDescription": "Cuéntanos cómo podemos agilizar tu trabajo.",
+        "namePlaceholder": "Tu nombre",
+        "emailPlaceholder": "Tu correo electrónico",
+        "messagePlaceholder": "Cuéntanos qué piensas...",
+        "sendFeedback": "Enviar opinión",
+        "sending": "Enviando...",
+        "feedbackSent": "¡Gracias por tus comentarios!",
+        "features": "Funciones",
+        "universalTools": "Herramientas universales"
     }
 }

@@ -1,5 +1,6 @@
 {
     "common": {
+        "language": "भाषा",
         "heroTitle": "फ़ाइलों के साथ काम करने के लिए आवश्यक हर उपकरण एक ही स्थान पर",
         "heroSubtitle": "मुफ़्त, ओपन-सोर्स और 100% निजी। सभी प्रोसेसिंग आपके ब्राउज़र में होती है—कोई भी डेटा आपके डिवाइस से बाहर नहीं जाता है।",
         "exploreBtn": "सभी उपकरणों का अन्वेषण करें",
@@ -9,6 +10,35 @@
         "signup": "साइन अप करें",
         "allTools": "सभी उपकरण",
         "startNow": "अभी शुरू करें",
-        "upgrade": "प्रीमियम में अपग्रेड करें"
+        "upgrade": "प्रीमियम में अपग्रेड करें",
+        "backToTools": "उपकरणों पर वापस जाएँ",
+        "engineerTools": "इंजीनियरिंग टूल",
+        "researcherTools": "रिसर्च टूल",
+        "projects": "प्रोजेक्ट",
+        "support": "सहायता",
+        "profile": "प्रोफ़ाइल",
+        "logout": "लॉग आउट",
+        "menu": "मेनू",
+        "close": "बंद करें",
+        "myProjects": "मेरे प्रोजेक्ट",
+        "help": "मदद",
+        "about": "हमारे बारे में",
+        "developer": "डेवलपर",
+        "privacy": "गोपनीयता",
+        "terms": "नियम",
+        "license": "लाइसेंस",
+        "security": "सुरक्षा",
+        "allForgeTools": "सभी Forge टूल",
+        "dataForge": "डेटा Forge",
+        "feedback": "आपकी राय हमारे लिए महत्वपूर्ण है",
+        "feedbackDescription": "बताएँ कि हम आपका काम कैसे आसान बना सकते हैं।",
+        "namePlaceholder": "आपका नाम",
+        "emailPlaceholder": "आपका ईमेल",
+        "messagePlaceholder": "अपनी राय लिखें...",
+        "sendFeedback": "राय भेजें",
+        "sending": "भेज रहे हैं...",
+        "feedbackSent": "आपकी राय के लिए धन्यवाद!",
+        "features": "विशेषताएँ",
+        "universalTools": "सार्वभौमिक टूल"
     }
 }

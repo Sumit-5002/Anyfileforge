@@ -1,0 +1,26 @@
+{
+  "common": {
+    "language": "ভাষা",
+    "heroTitle": "আপনার ফাইলের জন্য বিনামূল্যের PDF ও ছবি টুল",
+    "heroSubtitle": "PDF একত্র করুন, ভাগ করুন, সংকুচিত করুন, রূপান্তর ও সম্পাদনা করুন; ছবির আকার পরিবর্তন ও অপ্টিমাইজ করুন। সমর্থিত ফাইল ব্রাউজারেই প্রক্রিয়াকৃত হয়।",
+    "exploreBtn": "সব টুল দেখুন",
+    "pdfTools": "PDF টুল",
+    "imageTools": "ছবির টুল",
+    "login": "লগ ইন",
+    "signup": "অ্যাকাউন্ট তৈরি করুন",
+    "allTools": "সব টুল",
+    "startNow": "এখনই শুরু করুন",
+    "upgrade": "Premium-এ আপগ্রেড করুন",
+    "backToTools": "টুলে ফিরে যান",
+    "engineerTools": "ইঞ্জিনিয়ারিং টুল",
+    "researcherTools": "গবেষণার টুল",
+    "projects": "প্রজেক্ট", "support": "সহায়তা", "profile": "প্রোফাইল", "logout": "লগ আউট",
+    "menu": "মেনু", "close": "বন্ধ করুন", "myProjects": "আমার প্রজেক্ট", "help": "সাহায্য",
+    "about": "পরিচিতি", "developer": "ডেভেলপার", "privacy": "গোপনীয়তা", "terms": "শর্তাবলি",
+    "license": "লাইসেন্স", "security": "নিরাপত্তা", "allForgeTools": "সব Forge টুল",
+    "dataForge": "ডেটা টুল", "feedback": "আপনার মতামত আমাদের কাছে গুরুত্বপূর্ণ",
+    "feedbackDescription": "কীভাবে কাজ আরও সহজ করা যায় তা জানান।", "namePlaceholder": "আপনার নাম",
+    "emailPlaceholder": "আপনার ইমেইল", "messagePlaceholder": "আপনার মতামত লিখুন...",
+    "sendFeedback": "মতামত পাঠান", "sending": "পাঠানো হচ্ছে...", "feedbackSent": "মতামতের জন্য ধন্যবাদ!", "features": "বৈশিষ্ট্য", "universalTools": "সর্বজনীন টুল"
+  }
+}

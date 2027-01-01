@@ -1,0 +1,26 @@
+{
+  "common": {
+    "language": "语言",
+    "heroTitle": "免费 PDF 与图像文件工具",
+    "heroSubtitle": "合并、拆分、压缩、转换和编辑 PDF，并调整和优化图像。支持的文件会在浏览器中处理。",
+    "exploreBtn": "浏览全部工具",
+    "pdfTools": "PDF 工具",
+    "imageTools": "图像工具",
+    "login": "登录",
+    "signup": "注册",
+    "allTools": "全部工具",
+    "startNow": "立即开始",
+    "upgrade": "升级到 Premium",
+    "backToTools": "返回工具",
+    "engineerTools": "工程师工具",
+    "researcherTools": "研究工具",
+    "projects": "项目", "support": "支持", "profile": "个人资料", "logout": "退出登录",
+    "menu": "菜单", "close": "关闭", "myProjects": "我的项目", "help": "帮助",
+    "about": "关于", "developer": "开发者", "privacy": "隐私", "terms": "条款",
+    "license": "许可证", "security": "安全", "allForgeTools": "所有 Forge 工具",
+    "dataForge": "数据工具", "feedback": "欢迎提供反馈",
+    "feedbackDescription": "告诉我们如何让您的工作更高效。", "namePlaceholder": "姓名",
+    "emailPlaceholder": "电子邮箱", "messagePlaceholder": "请输入您的意见...",
+    "sendFeedback": "发送反馈", "sending": "正在发送...", "feedbackSent": "感谢您的反馈！", "features": "功能", "universalTools": "通用工具"
+  }
+}

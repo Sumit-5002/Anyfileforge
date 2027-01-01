@@ -1,0 +1,26 @@
+{
+  "common": {
+    "language": "言語",
+    "heroTitle": "PDF・画像を扱う無料ツール",
+    "heroSubtitle": "PDFの結合、分割、圧縮、変換、編集や、画像のサイズ変更と最適化ができます。対応ファイルはブラウザー内で処理されます。",
+    "exploreBtn": "すべてのツールを見る",
+    "pdfTools": "PDFツール",
+    "imageTools": "画像ツール",
+    "login": "ログイン",
+    "signup": "アカウント登録",
+    "allTools": "すべてのツール",
+    "startNow": "今すぐ始める",
+    "upgrade": "Premiumにアップグレード",
+    "backToTools": "ツールに戻る",
+    "engineerTools": "エンジニア向けツール",
+    "researcherTools": "研究者向けツール",
+    "projects": "プロジェクト", "support": "サポート", "profile": "プロフィール", "logout": "ログアウト",
+    "menu": "メニュー", "close": "閉じる", "myProjects": "マイプロジェクト", "help": "ヘルプ",
+    "about": "概要", "developer": "開発者", "privacy": "プライバシー", "terms": "利用規約",
+    "license": "ライセンス", "security": "セキュリティ", "allForgeTools": "すべてのForgeツール",
+    "dataForge": "データツール", "feedback": "ご意見をお聞かせください",
+    "feedbackDescription": "より使いやすくするため、ご意見をお寄せください。", "namePlaceholder": "お名前",
+    "emailPlaceholder": "メールアドレス", "messagePlaceholder": "ご意見を入力...",
+    "sendFeedback": "送信", "sending": "送信中...", "feedbackSent": "ご意見ありがとうございます。", "features": "機能", "universalTools": "汎用ツール"
+  }
+}

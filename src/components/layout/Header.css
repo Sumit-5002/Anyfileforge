@@ -136,6 +136,27 @@
     gap: 20px;
 }
 
+.header-language-picker {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-secondary);
+}
+
+.header-language-picker select {
+    max-width: 118px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 0.78rem;
+    cursor: pointer;
+}
+
+.header-language-picker option {
+    color: #0f172a;
+}
+
 .logout-btn {
     border: 1px solid rgba(239, 68, 68, 0.2);
     color: #fca5a5;
