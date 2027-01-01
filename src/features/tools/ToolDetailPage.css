@@ -177,6 +177,102 @@
     justify-content: center;
 }
 
+/* Shared tool page frame: readable title, clear return navigation, and room for each workspace. */
+.tool-detail-page .back-link {
+    min-height: 42px;
+    padding: 9px 14px;
+    margin-bottom: 18px;
+    border: 1px solid rgba(148, 163, 184, 0.32);
+    border-radius: 10px;
+    background: rgba(15, 23, 42, 0.78);
+    color: #e2e8f0;
+    font-size: 0.9rem;
+    font-weight: 650;
+}
+
+.tool-detail-page .back-link:hover {
+    background: #1e293b;
+    border-color: #60a5fa;
+    color: #fff;
+    transform: translateX(-2px);
+}
+
+.tool-detail-page .back-link:focus-visible,
+.tool-detail-page :is(button, a, input, select, textarea):focus-visible {
+    outline: 3px solid #60a5fa;
+    outline-offset: 3px;
+}
+
+.tool-detail-page .tool-header {
+    align-items: flex-start;
+    max-width: none;
+    margin: 4px 0 22px;
+    text-align: left;
+}
+
+.tool-detail-page .tool-header h1 {
+    margin: 0;
+    color: #f8fafc;
+    font-size: clamp(1.9rem, 4vw, 2.8rem);
+    letter-spacing: -0.04em;
+    line-height: 1.15;
+}
+
+.tool-detail-page .tool-header .tool-detail-description {
+    max-width: 68ch;
+    margin: 8px 0 0;
+    color: #cbd5e1;
+    font-size: 1rem;
+    line-height: 1.6;
+}
+
+.tool-detail-page .uploader-wrapper {
+    display: block;
+    min-height: 0;
+    margin-bottom: 36px;
+    overflow: visible;
+}
+
+.tool-detail-page .btn {
+    min-height: 44px;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-weight: 700;
+}
+
+.tool-detail-page .btn-primary {
+    color: #fff;
+    background: #1d4ed8;
+    border: 1px solid #3b82f6;
+}
+
+.tool-detail-page .btn-primary:hover:not(:disabled) {
+    color: #fff;
+    background: #2563eb;
+    border-color: #60a5fa;
+}
+
+.tool-detail-page .btn-secondary {
+    color: #e2e8f0;
+    background: #1e293b;
+    border: 1px solid #475569;
+}
+
+.tool-detail-page :is(.btn, .btn-primary, .btn-secondary):disabled {
+    opacity: 0.58;
+    cursor: not-allowed;
+}
+
+@media (max-width: 640px) {
+    .tool-detail-page .tool-header h1 {
+        font-size: 1.85rem;
+    }
+
+    .tool-detail-page .tool-header .tool-detail-description {
+        font-size: 0.95rem;
+    }
+}
+
 .login-gate {
     background: var(--bg-surface);
     border: 1px solid var(--border-bright);

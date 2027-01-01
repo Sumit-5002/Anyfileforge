@@ -225,6 +225,167 @@
     gap: 10px;
 }
 
+/* Shared file workspace layout used by the PDF, image, and document tool runners. */
+.tool-workspace-root {
+    gap: 16px;
+    margin-top: 0;
+}
+
+.tool-workspace-root .workspace-header {
+    min-height: 62px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    background: rgba(15, 23, 42, 0.84);
+    border-color: rgba(148, 163, 184, 0.25);
+}
+
+.tool-workspace-root .workspace-layout {
+    height: auto;
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr) minmax(270px, 320px);
+    align-items: start;
+    gap: 16px;
+}
+
+.tool-workspace-root .workspace-main,
+.tool-workspace-root .workspace-sidebar {
+    min-width: 0;
+    height: auto;
+    max-height: none;
+    border: 1px solid rgba(148, 163, 184, 0.24);
+    border-radius: 14px;
+    background: rgba(15, 23, 42, 0.72);
+}
+
+.tool-workspace-root .workspace-main {
+    min-height: 420px;
+    padding: clamp(14px, 2vw, 22px);
+    overflow: visible;
+}
+
+.tool-workspace-root .workspace-sidebar {
+    padding: 18px;
+}
+
+.tool-workspace-root .sidebar-inner {
+    height: auto;
+    gap: 14px;
+}
+
+.tool-workspace-root .workspace-controls-sidebar {
+    position: sticky;
+    top: 16px;
+}
+
+.tool-workspace-root .sidebar-title {
+    margin: 0 0 4px;
+    color: #cbd5e1;
+    font-size: 0.9rem;
+    letter-spacing: 0.01em;
+}
+
+.tool-workspace-root .btn-add-more,
+.tool-workspace-root .btn-reset-workspace {
+    min-height: 42px;
+    padding: 9px 13px;
+    font-size: 0.78rem;
+    font-weight: 750;
+    letter-spacing: 0.02em;
+    text-transform: none;
+}
+
+.tool-workspace-root .btn-add-more {
+    background: #1d4ed8;
+    box-shadow: none;
+}
+
+.tool-workspace-root .btn-add-more:hover:not(:disabled) {
+    background: #2563eb;
+    box-shadow: none;
+}
+
+.tool-workspace-root .btn-reset-workspace {
+    color: #fecaca;
+    border-color: rgba(248, 113, 113, 0.42);
+}
+
+.tool-workspace-root .btn-primary-gradient {
+    min-height: 52px;
+    margin-top: 8px;
+    padding: 12px 16px;
+    border: 1px solid #60a5fa;
+    border-radius: 12px;
+    background: #1d4ed8;
+    box-shadow: none;
+    color: #fff;
+}
+
+.tool-workspace-root .btn-primary-gradient::before {
+    display: none;
+}
+
+.tool-workspace-root .btn-primary-gradient:hover:not(:disabled) {
+    background: #2563eb;
+    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.22);
+    transform: translateY(-1px);
+}
+
+.tool-workspace-root .btn-primary-gradient:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.tool-workspace-root :is(button, a, input, select, textarea):focus-visible {
+    outline: 3px solid #60a5fa;
+    outline-offset: 3px;
+}
+
+.tool-workspace-root .workspace-layout.layout-research {
+    grid-template-columns: minmax(240px, 300px) minmax(0, 1fr);
+}
+
+.tool-workspace-root .workspace-layout.layout-research .workspace-sidebar {
+    border-radius: 14px;
+    border-right: 1px solid rgba(148, 163, 184, 0.24);
+    background: rgba(15, 23, 42, 0.72);
+    backdrop-filter: none;
+}
+
+.tool-workspace-root .workspace-layout.layout-research .workspace-main {
+    border-radius: 14px;
+}
+
+@media (max-width: 1024px) {
+    .tool-workspace-root .workspace-layout,
+    .tool-workspace-root .workspace-layout.layout-research {
+        grid-template-columns: minmax(0, 1fr);
+        height: auto;
+    }
+
+    .tool-workspace-root .workspace-controls-sidebar {
+        position: static;
+    }
+}
+
+@media (max-width: 640px) {
+    .tool-workspace-root .workspace-header {
+        align-items: stretch;
+    }
+
+    .tool-workspace-root .workspace-file-summary {
+        justify-content: flex-start;
+    }
+
+    .tool-workspace-root .workspace-header-actions {
+        justify-content: flex-start;
+    }
+
+    .tool-workspace-root .workspace-main,
+    .tool-workspace-root .workspace-sidebar {
+        padding: 14px;
+    }
+}
+
 /* Common Page Grid Component */
 .pages-grid {
     display: grid;

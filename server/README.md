@@ -127,23 +127,11 @@ npm run dev
 
 ## OCR Requirements
 
-`POST /api/pdf/ocr` uses Python OCR and returns a searchable PDF.
+`POST /api/pdf/ocr` accepts a PDF or a supported image, runs OCR with Tesseract, and returns a searchable PDF. The server image installs Tesseract, Ghostscript, qpdf, and the Python packages from `requirements-ocr.txt`.
 
-Install runtime dependencies on the server host:
+For Render, deploy this backend as a **Docker** web service using `server/Dockerfile` (Docker build context: `server`). Keep the existing start command empty; the image starts `server.js`. Set the usual backend environment variables, including `CLIENT_URL`, and leave `PYTHON_BIN` unset because the Docker image sets it to the OCR virtual environment. The image includes English, Hindi, Spanish, French, and German trained data.
 
-1. Python 3.9+
-2. Tesseract OCR binary (`tesseract` available on PATH)
-3. Python packages:
-
-```bash
-pip install ocrmypdf pytesseract pymupdf pillow
-```
-
-Optional environment variable:
-
-```env
-PYTHON_BIN=python
-```
+The existing Render deploy hook can continue to trigger deployment after the service has been switched to Docker. A server change alone cannot add native OCR packages to an already configured Node runtime; Render must build this Dockerfile once for scanned document OCR to work.
 
 ## License
 

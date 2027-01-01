@@ -14,10 +14,11 @@ const buildUrl = (path) => {
 /**
  * Internal helper to send multipart/form-data requests and receive a binary Blob response.
  */
-const requestBinary = async (path, formData) => {
+const requestBinary = async (path, formData, timeoutMs) => {
     const response = await fetch(buildUrl(path), {
         method: 'POST',
-        body: formData
+        body: formData,
+        signal: timeoutMs && AbortSignal.timeout ? AbortSignal.timeout(timeoutMs) : undefined
     });
 
     if (!response.ok) {
@@ -117,7 +118,7 @@ const serverProcessingService = {
         const formData = new FormData();
         formData.append('file', file);
         formData.append('language', language);
-        return requestBinary('/api/pdf/ocr', formData);
+        return requestBinary('/api/pdf/ocr', formData, 6 * 60 * 1000);
     },
 
     /**

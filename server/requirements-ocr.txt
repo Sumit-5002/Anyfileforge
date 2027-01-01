@@ -1,0 +1,4 @@
+ocrmypdf>=16,<18
+pytesseract>=0.3.13,<1
+pymupdf>=1.24,<2
+pillow>=10,<13

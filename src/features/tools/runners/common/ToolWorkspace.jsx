@@ -156,7 +156,7 @@ function ToolWorkspace({
     return (
         <div className={`tool-workspace-root fade-in ${isResearch ? 'research-mode' : ''}`}>
             {/* Top Info Bar */}
-            <div className="workspace-header sticky top-0 z-30 bg-slate-950/80 backdrop-blur-md px-4 py-4 md:px-8 border-b border-white/5">
+            <div className="workspace-header">
                 <div className="workspace-file-summary flex items-center gap-3">
                     <div className="p-2 bg-primary/10 rounded-xl"><FileText size={isResearch ? 14 : 18} className="text-primary" /></div>
                     <span className="summary-text text-sm font-bold text-slate-300">
@@ -195,11 +195,11 @@ function ToolWorkspace({
                 </div>
             </div>
 
-            <div className={`workspace-layout ${isResearch ? 'layout-research' : ''} flex flex-col lg:flex-row`}>
+            <div className={`workspace-layout ${isResearch ? 'layout-research' : ''}`}>
                 {/* Sidebar Left (Mobile: Top, Desktop: Left) */}
                 {isResearch && (
-                    <div className="workspace-sidebar sidebar-left w-full lg:w-[320px] shrink-0 border-r border-white/5 lg:h-[calc(100vh-140px)] overflow-y-auto overflow-x-hidden">
-                        <div className="sidebar-inner p-6">
+                    <div className="workspace-sidebar sidebar-left">
+                        <div className="sidebar-inner">
                             <h4 className="sidebar-title text-[10px] uppercase font-black tracking-widest text-slate-600 mb-6 px-1">
                                 {sidebarTitle === 'Settings' ? 'DATA_EXPLORER' : sidebarTitle}
                             </h4>
@@ -209,7 +209,7 @@ function ToolWorkspace({
                 )}
 
                 {/* Main Content Area */}
-                <div className="workspace-main flex-grow min-w-0 bg-slate-950/40 p-4 md:p-8">
+                <div className="workspace-main">
                     <div className="max-w-7xl mx-auto">
                         {children}
                         {renderResults()}
@@ -218,8 +218,8 @@ function ToolWorkspace({
 
                 {/* Right Sidebar (Process control for non-research mode) */}
                 {!isResearch && (
-                    <div className="workspace-sidebar w-full lg:w-[380px] shrink-0 border-l border-white/5 bg-slate-900/40 lg:h-[calc(100vh-140px)] overflow-y-auto">
-                        <div className="sidebar-inner p-8">
+                    <div className="workspace-sidebar workspace-controls-sidebar">
+                        <div className="sidebar-inner">
                             {sidebarTitle && <h4 className="sidebar-title text-[10px] uppercase font-black tracking-widest text-primary-500 mb-6">{sidebarTitle}</h4>}
                             {sidebar}
                             

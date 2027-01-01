@@ -365,3 +365,207 @@
     background: rgba(255, 255, 255, 0.1);
     color: var(--text-primary);
 }
+
+/* Regex Tester: keep the pattern, sample, and test panes easy to scan. */
+.regex-tool-container .text-tool-header {
+    display: none;
+}
+
+.regex-tool-container .text-tool-glass-card {
+    gap: 16px;
+    padding: clamp(14px, 2vw, 22px);
+    background: rgba(15, 23, 42, 0.78);
+    border-color: rgba(148, 163, 184, 0.22);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.18);
+    backdrop-filter: none;
+}
+
+.regex-tool-container .text-tool-controls,
+.regex-tool-container .control-group {
+    width: 100%;
+}
+
+.regex-tool-container .control-group {
+    padding: 14px;
+    background: rgba(2, 6, 23, 0.48);
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    border-radius: 12px;
+}
+
+.regex-tool-container .regex-sample-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 14px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.regex-tool-container .regex-control-label {
+    color: #cbd5e1;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+.regex-tool-container .regex-sample-description {
+    display: block;
+    margin-top: 3px;
+    color: #94a3b8;
+    font-size: 0.82rem;
+}
+
+.regex-tool-container .regex-sample-button,
+.regex-tool-container .toggle-btn,
+.regex-tool-container .flag-badge-pro {
+    min-height: 38px;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    border-radius: 8px;
+    color: #e2e8f0;
+    background: #172033;
+    cursor: pointer;
+}
+
+.regex-tool-container .regex-sample-button {
+    padding: 8px 13px;
+    color: #fff;
+    background: #1d4ed8;
+    border-color: #3b82f6;
+    font-weight: 700;
+}
+
+.regex-tool-container .regex-sample-button:hover {
+    background: #2563eb;
+}
+
+.regex-tool-container .regex-input-wrapper {
+    min-width: 0;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.regex-tool-container .regex-input {
+    min-width: min(300px, 100%);
+    min-height: 42px;
+    flex: 1 1 280px;
+    padding: 9px 11px;
+    color: #f8fafc;
+    background: #0b1220;
+    border: 1px solid rgba(148, 163, 184, 0.32);
+    border-radius: 8px;
+}
+
+.regex-tool-container .regex-flags-toggles {
+    margin-left: 0;
+}
+
+.regex-tool-container .flag-badge-pro {
+    min-width: 36px;
+    min-height: 36px;
+    padding: 6px 10px !important;
+    color: #cbd5e1 !important;
+    font-size: 0.82rem !important;
+    border-color: rgba(148, 163, 184, 0.35) !important;
+}
+
+.regex-tool-container .flag-badge-pro.active {
+    color: #fff !important;
+    background: #1d4ed8 !important;
+    border-color: #60a5fa !important;
+}
+
+.regex-tool-container .toggle-btn {
+    padding: 8px 13px;
+}
+
+.regex-tool-container .toggle-btn.active {
+    background: #1d4ed8;
+    border-color: #60a5fa;
+    box-shadow: none;
+}
+
+.regex-tool-container .toggle-btn:disabled,
+.regex-tool-container .flag-badge-pro:disabled {
+    opacity: 0.55;
+    cursor: wait;
+}
+
+.regex-tool-container .text-tool-split-view {
+    gap: 14px;
+}
+
+.regex-tool-container .pane {
+    min-width: 0;
+    min-height: 360px;
+    border-color: rgba(148, 163, 184, 0.25);
+}
+
+.regex-tool-container .pane-header {
+    min-height: 48px;
+    color: #e2e8f0;
+    text-transform: none;
+    letter-spacing: 0;
+}
+
+.regex-tool-container .pane-header > .flex {
+    gap: 12px;
+}
+
+.regex-tool-container .input-pane .pane-header,
+.regex-tool-container .output-pane .pane-header {
+    border-left-width: 3px;
+}
+
+.regex-tool-container .regex-shortcut-hint {
+    margin-left: 8px;
+    color: #94a3b8;
+    font-size: 0.72rem;
+    font-weight: 500;
+    text-transform: none;
+    letter-spacing: 0;
+}
+
+.regex-tool-container .code-textarea {
+    min-height: 300px;
+    color: #e2e8f0;
+    font-size: 0.92rem;
+}
+
+.regex-tool-container .code-textarea::placeholder {
+    color: #94a3b8;
+    opacity: 0.85;
+}
+
+.regex-tool-container .output-textarea {
+    color: #7dd3fc;
+}
+
+.regex-tool-container :is(button, input, textarea):focus-visible {
+    outline: 3px solid #60a5fa;
+    outline-offset: 2px;
+    z-index: 1;
+}
+
+.regex-tool-container :is(button, input, textarea):disabled {
+    cursor: not-allowed;
+}
+
+@media (max-width: 767px) {
+    .regex-tool-container .regex-sample-row {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .regex-tool-container .regex-sample-button {
+        width: 100%;
+    }
+
+    .regex-tool-container .pane {
+        min-height: 290px;
+    }
+
+    .regex-tool-container .code-textarea {
+        min-height: 230px;
+    }
+}

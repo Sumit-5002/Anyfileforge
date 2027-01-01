@@ -4,7 +4,7 @@ import ToolWorkspace from '../common/ToolWorkspace';
 import * as pdfjsLib from 'pdfjs-dist';
 import { jsPDF } from 'jspdf';
 import { ScanText, CircleCheck, FileText, Settings, Zap, ChevronUp, ChevronDown, Eye, ImageIcon } from 'lucide-react';
-import Tesseract from 'tesseract.js';
+import serverProcessingService from '../../../../services/serverProcessingService';
 
 import pdfWorker from 'pdfjs-dist/build/pdf.worker.mjs?url';
 
@@ -18,6 +18,7 @@ function PdfOcrTool({ tool, onFilesAdded }) {
     const [done, setDone] = useState(false);
     const [language, setLanguage] = useState('eng');
     const [mode, setMode] = useState('extract'); // 'extract' or 'ocr'
+    const [processError, setProcessError] = useState('');
 
     const handleFilesSelected = (newFiles) => {
         setFiles(prev => [...prev, ...newFiles]);
@@ -64,69 +65,34 @@ function PdfOcrTool({ tool, onFilesAdded }) {
         }
     };
 
-    const runOcr = async (pdfDoc, totalPages, outputPdf, pdfWidth, pdfHeight) => {
-        setProgressLabel(`Initializing AI (Language: ${language})...`);
-        const worker = await Tesseract.createWorker(language);
-        
-        for (let i = 1; i <= totalPages; i++) {
-            setProgressLabel(`Processing page ${i} of ${totalPages} with Machine Vision...`);
-            const page = await pdfDoc.getPage(i);
-            const viewport = page.getViewport({ scale: 2.0 });
-            
-            const canvas = document.createElement('canvas');
-            const ctx = canvas.getContext('2d');
-            canvas.width = viewport.width;
-            canvas.height = viewport.height;
-            
-            await page.render({ canvasContext: ctx, viewport }).promise;
-            
-            const imgData = canvas.toDataURL('image/jpeg', 0.85);
-            if (i > 1) outputPdf.addPage();
-            outputPdf.addImage(imgData, 'JPEG', 0, 0, pdfWidth, pdfHeight);
-
-            // OCR
-            setProgressLabel(`Running OCR on page ${i}...`);
-            const { data } = await worker.recognize(canvas);
-            
-            outputPdf.addPage();
-            const splitText = outputPdf.splitTextToSize(data.text || "No text found", pdfWidth - 40);
-            outputPdf.setFontSize(11);
-            
-            let y = 40;
-            for(let line = 0; line < splitText.length; line++) {
-                if (y > pdfHeight - 40) {
-                    outputPdf.addPage();
-                    y = 40;
-                }
-                outputPdf.text(splitText[line], 20, y);
-                y += 14;
-            }
-            setProgress(15 + Math.round((i / totalPages) * 80));
-        }
-        await worker.terminate();
-    };
-
     const handleProcess = async () => {
         if (files.length === 0) return;
         setProcessing(true);
         setProgress(5);
-        setProgressLabel("Initializing AI Engine...");
+        setProcessError('');
+        setProgressLabel(mode === 'ocr' ? 'Connecting to server OCR...' : 'Preparing text extraction...');
         
         try {
-            let worker = null;
-            if (mode === 'ocr' || files.some(f => !f.type.includes('pdf'))) {
-                try {
-                    worker = await Tesseract.createWorker(language);
-                } catch {
-                    throw new Error("Tesseract Bridge Error: AI models could not be loaded from CDN. Check your connection.");
-                }
-            }
-
             for (let fIdx = 0; fIdx < files.length; fIdx++) {
                 const file = files[fIdx];
                 const nextBaseProgress = ((fIdx + 1) / files.length) * 100;
+                if (mode === 'ocr') {
+                    setProgressLabel(`Sending ${file.name} to server OCR (${fIdx + 1} of ${files.length})...`);
+                    const result = await serverProcessingService.ocrPDF(file, { language });
+                    const url = URL.createObjectURL(result);
+                    const link = document.createElement('a');
+                    link.href = url;
+                    link.download = `${file.name.replace(/\.[^/.]+$/, '')}_searchable.pdf`;
+                    document.body.appendChild(link);
+                    link.click();
+                    link.remove();
+                    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+                    setProgress(nextBaseProgress);
+                    continue;
+                }
                 
                 const isPdf = file.type.includes('pdf') || file.name.toLowerCase().endsWith('.pdf');
+                if (!isPdf) throw new Error('Fast text extraction supports PDF files. Choose Server OCR for PDFs and images.');
                 const outputPdf = new jsPDF('p', 'pt', 'a4');
                 const pdfWidth = outputPdf.internal.pageSize.getWidth();
                 const pdfHeight = outputPdf.internal.pageSize.getHeight();
@@ -138,26 +104,6 @@ function PdfOcrTool({ tool, onFilesAdded }) {
 
                     if (mode === 'extract') {
                         await runExtraction(pdfDoc, totalPages, outputPdf, pdfWidth, pdfHeight);
-                    } else {
-                        await runOcr(pdfDoc, totalPages, outputPdf, pdfWidth, pdfHeight);
-                    }
-                } else {
-                    // Direct Image OCR
-                    setProgressLabel(`Running Vision OCR on ${file.name}...`);
-                    const imgUrl = URL.createObjectURL(file);
-                    const { data } = await worker.recognize(imgUrl);
-                    URL.revokeObjectURL(imgUrl);
-
-                    outputPdf.setFontSize(11);
-                    const splitText = outputPdf.splitTextToSize(data.text || "No text found", pdfWidth - 40);
-                    let y = 40;
-                    for(let line = 0; line < splitText.length; line++) {
-                        if (y > pdfHeight - 40) {
-                            outputPdf.addPage();
-                            y = 40;
-                        }
-                        outputPdf.text(splitText[line], 20, y);
-                        y += 14;
                     }
                 }
 
@@ -165,11 +111,10 @@ function PdfOcrTool({ tool, onFilesAdded }) {
                 setProgress(nextBaseProgress);
             }
             
-            if (worker) await worker.terminate();
             setDone(true);
         } catch (error) {
             console.error('OCR Process Failure:', error);
-            alert(`Process error: ` + error.message);
+            setProcessError(error.message || 'OCR processing failed. Check the server and try again.');
         } finally {
             setProcessing(false);
             setProgressLabel("");
@@ -177,7 +122,7 @@ function PdfOcrTool({ tool, onFilesAdded }) {
     };
 
     if (files.length === 0) {
-        return <FileUploader tool={tool} onFilesSelected={handleFilesSelected} multiple={true} accept="application/pdf,image/*" />;
+        return <FileUploader tool={tool} onFilesSelected={handleFilesSelected} multiple={true} accept=".pdf,application/pdf,image/png,image/jpeg,image/gif,image/webp" />;
     }
 
     return (
@@ -194,25 +139,25 @@ function PdfOcrTool({ tool, onFilesAdded }) {
             processing={processing}
             progress={progress}
             onProcess={handleProcess}
-            actionLabel={files.length > 1 ? `Batch Process (${files.length})` : (mode === 'extract' ? "Extract Text" : "Run AI Vision OCR")}
+            actionLabel={files.length > 1 ? (mode === 'ocr' ? `Run Server OCR (${files.length})` : `Extract Text (${files.length})`) : (mode === 'extract' ? 'Extract Text' : 'Run Server OCR')}
             sidebar={
                 <div className="sidebar-info">
                     <p className="tool-help mb-4">
-                        Choose between fast digital text extraction or AI-powered Image OCR.
+                        Fast extraction stays in your browser. Server OCR sends each PDF or image to AnyFileForge and returns a searchable PDF.
                     </p>
 
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '16px' }}>
                         <button className={`btn w-full ${mode === 'extract' ? 'btn-primary' : 'btn-secondary'}`} onClick={() => setMode('extract')} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                             <Zap size={16} /> Fast Extract (Non-OCR)
                         </button>
-                        <button className={`btn w-full ${mode === 'ocr' ? 'btn-primary' : 'btn-secondary'}`} onClick={() => setMode('ocr')} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                            <ScanText size={16} /> Vision OCR (Scans)
+                        <button type="button" className={`btn w-full ${mode === 'ocr' ? 'btn-primary' : 'btn-secondary'}`} onClick={() => setMode('ocr')} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            <ScanText size={16} /> Server OCR (Scans + Images)
                         </button>
                     </div>
                     
                     {mode === 'ocr' && (
                         <div className="tool-field mt-3">
-                            <label><Settings size={14} className="inline mr-1" /> AI Language Model</label>
+                            <label><Settings size={14} className="inline mr-1" /> OCR Language</label>
                             <select value={language} onChange={(e) => setLanguage(e.target.value)} disabled={processing}>
                                 <option value="eng">English</option>
                                 <option value="hin">Hindi</option>
@@ -220,11 +165,12 @@ function PdfOcrTool({ tool, onFilesAdded }) {
                                 <option value="fra">French</option>
                                 <option value="deu">German</option>
                             </select>
-                            <small className="text-muted d-block mt-2">Downloads a lightweight model automatically if used for the first time.</small>
+                            <small className="text-muted d-block mt-2">OCR runs on the AnyFileForge server. The first request may take longer while a free server wakes up.</small>
                         </div>
                     )}
                     
-                    {progressLabel && <p className="text-primary mt-4" style={{ fontSize: '0.9rem' }}><strong>{progressLabel}</strong></p>}
+                    {progressLabel && <p className="text-primary mt-4" role="status" aria-live="polite" style={{ fontSize: '0.9rem' }}><strong>{progressLabel}</strong></p>}
+                    {processError && <p className="text-danger mt-3" role="alert">{processError}</p>}
                 </div>
             }
         >

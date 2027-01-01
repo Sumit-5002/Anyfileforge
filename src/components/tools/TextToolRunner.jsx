@@ -34,6 +34,14 @@ const safeText = (text) =>
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;');
 
+const REGEX_SAMPLE = {
+    label: 'Extract email addresses',
+    pattern: String.raw`\b[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}\b`,
+    flags: 'g',
+    replacement: '[EMAIL]',
+    text: 'Primary: alex.chen@example.com\nTeam: support+docs@anyfileforge.dev\nBilling: billing@sample.org'
+};
+
 /**
  * Performance-optimized line number component.
  * Uses a single pre-formatted string to avoid O(N) DOM nodes.
@@ -55,15 +63,15 @@ const LineNumbers = React.memo(({ text }) => {
 LineNumbers.displayName = 'LineNumbers';
 
 function TextToolRunner({ tool }) {
-    const [input, setInput] = useState('');
+    const [input, setInput] = useState(tool.id === 'regex-tester' ? REGEX_SAMPLE.text : '');
     const [output, setOutput] = useState('');
     const [error, setError] = useState('');
     const [chartData, setChartData] = useState(null);
 
     // Tool specific states
-    const [regex, setRegex] = useState('');
-    const [replace, setReplace] = useState('');
-    const [flags, setFlags] = useState('g');
+    const [regex, setRegex] = useState(tool.id === 'regex-tester' ? REGEX_SAMPLE.pattern : '');
+    const [replace, setReplace] = useState(tool.id === 'regex-tester' ? REGEX_SAMPLE.replacement : '');
+    const [flags, setFlags] = useState(tool.id === 'regex-tester' ? REGEX_SAMPLE.flags : 'g');
     const [isDecode, setIsDecode] = useState(false);
     const [regexExecutionMode, setRegexExecutionMode] = useState('browser');
     const [isServerRegexRunning, setIsServerRegexRunning] = useState(false);
@@ -255,6 +263,23 @@ function TextToolRunner({ tool }) {
         }
     };
 
+    const loadRegexSample = () => {
+        setRegex(REGEX_SAMPLE.pattern);
+        setFlags(REGEX_SAMPLE.flags);
+        setReplace(REGEX_SAMPLE.replacement);
+        setInput(REGEX_SAMPLE.text);
+        setRegexExecutionMode('browser');
+        setError('');
+        setOutput('');
+    };
+
+    const handleRegexShortcut = (event) => {
+        if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+            event.preventDefault();
+            handleRun();
+        }
+    };
+
 
 
     const showRegexInputs = tool.id === 'regex-tester';
@@ -263,7 +288,7 @@ function TextToolRunner({ tool }) {
     const isChart = tool.id === 'csv-plotter' && chartData;
 
     return (
-        <div className="text-tool-container">
+        <div className={`text-tool-container ${showRegexInputs ? 'regex-tool-container' : ''}`}>
 
             <div className="text-tool-glass-card">
                 <div className="text-tool-header">
@@ -281,19 +306,30 @@ function TextToolRunner({ tool }) {
                 <div className="text-tool-controls">
                     {showRegexInputs && (
                         <div className="control-group">
+                            <div className="regex-sample-row">
+                                <div>
+                                    <span className="regex-control-label">Sample</span>
+                                    <span className="regex-sample-description">Try a working pattern and test string</span>
+                                </div>
+                                <button type="button" className="regex-sample-button" onClick={loadRegexSample}>
+                                    {REGEX_SAMPLE.label}
+                                </button>
+                            </div>
                             {tool.serverSupported && (
                                 <>
                                 <div className="regex-input-wrapper flex items-center gap-2 mb-2">
-                                    <span className="text-[10px] font-black uppercase tracking-widest opacity-50">Run in</span>
+                                    <span className="regex-control-label">Run in</span>
                                     <button
                                         type="button"
                                         className={`toggle-btn ${regexExecutionMode === 'browser' ? 'active' : ''}`}
+                                        aria-pressed={regexExecutionMode === 'browser'}
                                         disabled={isServerRegexRunning}
                                         onClick={() => { setRegexExecutionMode('browser'); setError(''); }}
                                     >Browser</button>
                                     <button
                                         type="button"
                                         className={`toggle-btn ${regexExecutionMode === 'server' ? 'active' : ''}`}
+                                        aria-pressed={regexExecutionMode === 'server'}
                                         disabled={isServerRegexRunning}
                                         onClick={() => { setRegexExecutionMode('server'); setOutput(''); setError(''); }}
                                     >Server</button>
@@ -306,6 +342,7 @@ function TextToolRunner({ tool }) {
                                         <button
                                             type="button"
                                             className="btn btn-primary"
+                                            aria-keyshortcuts="Control+Enter Meta+Enter"
                                             disabled={isServerRegexRunning || !regex || !input}
                                             onClick={handleRun}
                                         >
@@ -319,8 +356,13 @@ function TextToolRunner({ tool }) {
                                 <span className="regex-slash text-xl opacity-30">/</span>
                                 <input
                                     type="text"
+                                    aria-label="Regular expression pattern"
+                                    aria-describedby="regex-run-shortcut-help"
+                                    aria-keyshortcuts="Control+Enter Meta+Enter"
+                                    spellCheck="false"
                                     value={regex}
                                     onChange={(e) => setRegex(e.target.value)}
+                                    onKeyDown={handleRegexShortcut}
                                     placeholder="pattern"
                                     className="regex-input bg-transparent border-none outline-none px-2 font-mono"
                                     disabled={isServerRegexRunning}
@@ -334,6 +376,8 @@ function TextToolRunner({ tool }) {
                                             <button
                                                 key={f}
                                                 type="button"
+                                                aria-label={`${labels[f]} flag`}
+                                                aria-pressed={isActive}
                                                 onClick={() => setFlags(isActive ? flags.replace(f, '') : flags + f)}
                                                 disabled={isServerRegexRunning}
                                                 className={`flag-badge-pro ${isActive ? 'active' : ''}`}
@@ -360,8 +404,12 @@ function TextToolRunner({ tool }) {
                                 <label className="me-3 text-[10px] font-black uppercase tracking-widest opacity-40">Replace with:</label>
                                 <input
                                     type="text"
+                                    aria-label="Replacement text"
+                                    aria-describedby="regex-run-shortcut-help"
+                                    aria-keyshortcuts="Control+Enter Meta+Enter"
                                     value={replace}
                                     onChange={(e) => setReplace(e.target.value)}
+                                    onKeyDown={handleRegexShortcut}
                                     placeholder="replacement string"
                                     className="regex-input bg-white/5 border border-white/5 px-3 py-1.5 rounded-lg font-mono text-sm"
                                     disabled={isServerRegexRunning}
@@ -382,7 +430,8 @@ function TextToolRunner({ tool }) {
                     <div className="pane input-pane">
                         <div className="pane-header flex justify-between items-center">
                             <div className="flex items-center gap-3">
-                                <span>Input Editor</span>
+                                <span>{showRegexInputs ? 'Test string' : 'Input Editor'}</span>
+                                {showRegexInputs && <span id="regex-run-shortcut-help" className="regex-shortcut-hint">Ctrl/⌘ + Enter to test</span>}
                             </div>
                             {error && <div className="error-badge flex items-center gap-1.5 text-xs text-red-500 font-bold bg-red-500/10 px-3 py-1 rounded-full"><AlertCircle size={12} /> {error}</div>}
                         </div>
@@ -391,8 +440,12 @@ function TextToolRunner({ tool }) {
                             <textarea
                                 ref={inputRef}
                                 className="code-textarea"
+                                aria-label={showRegexInputs ? 'Text to test against the regular expression' : 'Input text'}
+                                aria-describedby={showRegexInputs ? 'regex-run-shortcut-help' : undefined}
+                                aria-keyshortcuts={showRegexInputs ? 'Control+Enter Meta+Enter' : undefined}
                                 value={input}
                                 onChange={(e) => setInput(e.target.value)}
+                                onKeyDown={showRegexInputs ? handleRegexShortcut : undefined}
                                 placeholder="Paste or type your data here..."
                                 spellCheck="false"
                                 disabled={isServerRegexRunning}
@@ -406,8 +459,8 @@ function TextToolRunner({ tool }) {
 
                     <div className="pane output-pane">
                         <div className="pane-header flex justify-between items-center">
-                            <span>Visual Result</span>
-                            <button className="copy-btn flex items-center gap-2 group" onClick={handleCopy} disabled={!output && !isMarkdown}>
+                            <span>{showRegexInputs ? 'Match results' : 'Visual Result'}</span>
+                            <button type="button" className="copy-btn flex items-center gap-2 group" onClick={handleCopy} disabled={!output && !isMarkdown}>
                                 {copied ? <Check size={14} className="text-green-500" /> : <Copy size={14} className="group-hover:text-primary" />}
                                 <span className="text-xs font-bold">{copied ? 'Copied' : 'Copy'}</span>
                             </button>

@@ -9,10 +9,9 @@ import {
 import ENGINEER_TOOLS from './engineerTools';
 import RESEARCHER_TOOLS from './researcherTools';
 
-// All file tools run 100% serverless in the browser; server/Firebase is reserved for auth, projects, and collaborators.
-// Regex checks can spend too long in the browser on pathological patterns.
-// Keep it available for explicit server execution with the API timeout guard.
-const SERVER_MODE_TOOL_IDS = new Set(['regex-tester']);
+// Most file tools run in the browser; these tools also have an explicit server execution path.
+// Regex checks can spend too long in the browser, and OCR needs the server's native Tesseract runtime.
+const SERVER_MODE_TOOL_IDS = new Set(['regex-tester', 'pdf-ocr']);
 
 const SERVER_ONLY_TOOL_IDS = new Set();
 

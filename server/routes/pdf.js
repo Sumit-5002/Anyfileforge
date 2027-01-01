@@ -71,6 +71,13 @@ const runPythonOcr = async ({ inputPath, outputPdfPath, sidecarTextPath, languag
             if (code === 0) return resolve({ stdout, stderr });
             reject(new Error(stderr || stdout || `OCR process failed with exit code ${code}`));
         });
+
+        const timeout = setTimeout(() => {
+            proc.kill('SIGKILL');
+            reject(new Error('Server OCR exceeded the 5 minute processing limit. Try a smaller PDF or fewer pages.'));
+        }, 5 * 60 * 1000);
+
+        proc.on('close', () => clearTimeout(timeout));
     });
 
 // Merge PDFs
@@ -243,11 +250,14 @@ router.post('/ocr', async (req, res) => {
             }
 
             if (!req.file) {
-                return res.status(400).json({ error: 'PDF file is required' });
+                return res.status(400).json({ error: 'A PDF or image file is required' });
             }
 
             try {
                 const language = String(req.body?.language || 'eng').trim() || 'eng';
+                if (!/^[a-z]{3}(?:\+[a-z]{3})*$/i.test(language)) {
+                    return res.status(400).json({ error: 'Invalid OCR language selection' });
+                }
                 const outputPdfPath = `${req.file.path}.ocr.pdf`;
                 const outputTextPath = `${req.file.path}.ocr.txt`;
 
@@ -297,7 +307,7 @@ router.post('/ocr', async (req, res) => {
 
                 return res.status(500).json({
                     error: 'OCR engine unavailable or failed',
-                    message: 'Install Python OCR dependencies (tesseract + pytesseract + PyMuPDF + ocrmypdf) on the server and retry.'
+                    message: 'The server OCR engine is not ready. Deploy the OCR-enabled server image, then retry.'
                 });
             } finally {
                 await cleanupUploadedFiles(req);

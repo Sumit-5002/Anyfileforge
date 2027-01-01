@@ -54,20 +54,21 @@ function ToolDetailPage() {
                 description={`${tool.description} Use AnyFileForge's free ${tool.name.toLowerCase()} tool in your browser. Files stay on your device.`}
             />
             <div className="container mx-auto px-4 py-2 md:py-4">
-                <Link to="/tools" className="back-link flex items-center gap-2 text-slate-400 hover:text-white transition-all mb-4 w-fit text-xs font-bold uppercase tracking-widest">
+                <Link to="/tools" className="back-link">
                     <ArrowLeft size={16} />
                     {t('common.backToTools', 'Back to Tools')}
                 </Link>
 
-                <div className="tool-header fade-in mb-4">
-                    <h1 className="tool-title text-4xl md:text-7xl font-black italic tracking-tighter text-white uppercase leading-none">{tool.name}</h1>
+                <div className="tool-header fade-in">
+                    <h1 className="tool-title">{tool.name}</h1>
+                    <p className="tool-detail-description">{tool.description}</p>
                 </div>
 
-                <div className="uploader-wrapper fade-in shadow-2xl rounded-[40px] overflow-hidden">
+                <div className="uploader-wrapper fade-in">
                     {Runner ? (
                         <ErrorBoundary>
                             <Suspense fallback={<div className="p-24 flex items-center justify-center"><LoadingSpinner /></div>}>
-                                <Runner tool={tool} onFilesAdded={handleFilesAdded} />
+                            <Runner key={tool.id} tool={tool} onFilesAdded={handleFilesAdded} />
                             </Suspense>
                         </ErrorBoundary>
                     ) : (

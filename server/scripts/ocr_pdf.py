@@ -42,7 +42,8 @@ def run_ocrmypdf(input_pdf, output_pdf, output_text, language):
         "-m",
         "ocrmypdf",
         "--force-ocr",
-        "--skip-text",
+        "--jobs",
+        "1",
         "--optimize",
         "0",
         "--output-type",
@@ -146,16 +147,36 @@ def main():
     args = parser.parse_args()
 
     try:
+        input_path = args.input_pdf
+        generated_pdf = None
+        if os.path.splitext(args.input_pdf)[1].lower() != ".pdf":
+            try:
+                import fitz
+            except Exception as exc:
+                raise RuntimeError("Image OCR requires PyMuPDF") from exc
+            image_doc = fitz.open(args.input_pdf)
+            generated_pdf = args.input_pdf + ".source.pdf"
+            with open(generated_pdf, "wb") as handle:
+                handle.write(image_doc.convert_to_pdf())
+            image_doc.close()
+            input_path = generated_pdf
+
         try:
-            engine = run_ocrmypdf(args.input_pdf, args.output_pdf, args.output_text, args.language)
+            engine = run_ocrmypdf(input_path, args.output_pdf, args.output_text, args.language)
         except Exception:
-            engine = run_pymupdf_tesseract(args.input_pdf, args.output_pdf, args.output_text, args.language)
+            engine = run_pymupdf_tesseract(input_path, args.output_pdf, args.output_text, args.language)
 
         print(json.dumps({"ok": True, "engine": engine}))
         return 0
     except Exception as exc:
         print(json.dumps({"ok": False, "error": str(exc)}), file=sys.stderr)
         return 1
+    finally:
+        if "generated_pdf" in locals() and generated_pdf:
+            try:
+                os.remove(generated_pdf)
+            except OSError:
+                pass
 
 
 if __name__ == "__main__":

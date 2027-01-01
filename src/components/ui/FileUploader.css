@@ -123,6 +123,51 @@
     box-shadow: 0 15px 40px rgba(var(--primary-rgb), 0.5);
 }
 
+/* Shared first step for every tool: make the drop target and file action obvious. */
+.massive-uploader {
+    min-height: 320px;
+    padding: clamp(28px, 5vw, 60px) 20px;
+    background: rgba(15, 23, 42, 0.48);
+    border: 2px dashed rgba(148, 163, 184, 0.52);
+}
+
+.massive-uploader:hover,
+.massive-uploader:focus-within {
+    background: rgba(30, 64, 175, 0.12);
+    border-color: #60a5fa;
+}
+
+.massive-uploader:focus-visible {
+    outline: 3px solid #60a5fa;
+    outline-offset: 4px;
+}
+
+.massive-select-btn {
+    min-width: min(360px, 100%);
+    min-height: 52px !important;
+    padding: 13px 22px !important;
+    font-size: 1.05rem !important;
+    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.28);
+}
+
+.massive-select-btn:focus-visible {
+    outline: 3px solid #bfdbfe;
+    outline-offset: 3px;
+}
+
+@media (max-width: 560px) {
+    .massive-uploader {
+        min-height: 270px;
+        padding: 28px 14px;
+    }
+
+    .massive-select-btn {
+        min-width: 0;
+        width: 100%;
+        font-size: 1rem !important;
+    }
+}
+
 .sr-only {
     position: absolute;
     width: 1px;
