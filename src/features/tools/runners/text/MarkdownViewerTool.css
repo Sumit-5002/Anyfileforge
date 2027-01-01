@@ -19,6 +19,100 @@
     box-shadow: 0 32px 80px rgba(0,0,0,0.5), 0 0 0 1px rgba(59,130,246,0.05);
 }
 
+.mdv-root.mdv-fullscreen {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    height: 100vh;
+    border-radius: 0;
+    border: 0;
+}
+
+.mdv-toc-pane {
+    width: 230px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    background: rgba(11, 15, 25, 0.96);
+    border-right: 1px solid rgba(255, 255, 255, 0.06);
+    overflow: hidden;
+}
+
+.mdv-toc-list {
+    padding: 10px 8px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.mdv-toc-empty {
+    font-size: 12px;
+    color: #64748b;
+    padding: 8px;
+}
+
+.mdv-toc-item {
+    text-align: left;
+    border: 0;
+    background: transparent;
+    color: #94a3b8;
+    font-size: 12px;
+    padding: 5px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.mdv-toc-item:hover {
+    background: rgba(59, 130, 246, 0.14);
+    color: #e2e8f0;
+}
+
+.mdv-toc-level-2 { padding-left: 18px; }
+.mdv-toc-level-3 { padding-left: 28px; font-size: 11px; }
+.mdv-toc-level-4 { padding-left: 38px; font-size: 11px; opacity: 0.85; }
+
+.mdv-preview-pane.mdv-preview-light {
+    background: #ffffff;
+}
+
+.mdv-preview-pane.mdv-preview-light .mdv-pane-header {
+    background: #f1f5f9;
+    border-bottom-color: #e2e8f0;
+}
+
+.mdv-preview-pane.mdv-preview-light .mdv-preview-content {
+    color: #1e293b;
+}
+
+.mdv-preview-pane.mdv-preview-light .mdv-preview-content h1,
+.mdv-preview-pane.mdv-preview-light .mdv-preview-content h2,
+.mdv-preview-pane.mdv-preview-light .mdv-preview-content h3,
+.mdv-preview-pane.mdv-preview-light .mdv-preview-content h4 {
+    color: #0f172a;
+    border-bottom-color: #e2e8f0;
+}
+
+.mdv-preview-pane.mdv-preview-light .mdv-preview-content blockquote {
+    background: #f8fafc;
+    color: #475569;
+}
+
+.mdv-preview-pane.mdv-preview-light .mdv-preview-content table th,
+.mdv-preview-pane.mdv-preview-light .mdv-preview-content table td {
+    border-color: #cbd5e1;
+}
+
+.mdv-math-error {
+    color: #f87171;
+    background: rgba(239, 68, 68, 0.1);
+    padding: 4px 8px;
+    border-radius: 6px;
+}
+
 /* ── Toolbar ───────────────────────────────── */
 .mdv-toolbar {
     display: flex;
