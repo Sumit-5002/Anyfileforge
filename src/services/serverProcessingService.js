@@ -241,11 +241,13 @@ const serverProcessingService = {
      * @param {string} testString - String to test against.
      * @param {string} flags - Regex flags.
      */
-    async testRegex(pattern, testString, flags) {
+    async testRegex(pattern, testString, flags, replace = '') {
         const response = await fetch(buildUrl('/api/engineer/regex-test'), {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ pattern, testString, flags })
+            // Render's free backend can need about a minute to wake after idle.
+            signal: AbortSignal.timeout ? AbortSignal.timeout(75_000) : undefined,
+            body: JSON.stringify({ pattern, testString, flags, replace })
         });
         if (!response.ok) {
             const error = await response.json();

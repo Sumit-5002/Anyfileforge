@@ -29,16 +29,19 @@ AnyFileForge is an open-source, **privacy-first** web application that handles c
 ## 🔥 Features by Role
 
 ### 👨‍💻 For Developers / Engineers
+
 - **Code Utilities**: JSON Formatter & Validator, JS/CSS/HTML Minifier, Regex Tester
 - **Data Conversion**: JSON ↔ CSV, Base64 Encoder/Decoder, Markdown Live Preview
 - **Visualization**: CSV Data Plotter, Interactive charts
 
 ### 🔬 For Academic Researchers
+
 - **Academic Writing**: LaTeX Editor, BibTeX Reference Manager
 - **Data Analysis**: CSV Plotting with instant chart generation
 - **Format Support**: HDF5, Parquet, NetCDF
 
 ### 📄 For Everyone (PDF & Images)
+
 - **PDF Suite (25+ tools)**: Merge, Split, Compress, Rotate, Watermark, Sign, Protect, Unlock, Compare, Redact, Add Page Numbers, Organize Pages, Repair
 - **PDF Conversions**: PDF↔Word, PDF↔Excel, PDF↔PPT, PDF↔JPG, HTML→PDF, JPG→PDF
 - **Image Studio**: Resize, Crop, Compress, Rotate/Flip, Convert (WebP/JPG/PNG), Watermark, Blur Faces, Remove Background, Meme Generator, Upscale
@@ -48,22 +51,25 @@ AnyFileForge is an open-source, **privacy-first** web application that handles c
 ## 🏗️ Technology Stack
 
 ### Frontend
+
 | Technology | Version | Purpose |
-|---|---|---|
+| --- | --- | --- |
 | **React** | `^19.2.0` | Core UI framework — component-based rendering |
 | **React DOM** | `^19.2.0` | React renderer for the browser |
 | **Vite** | `^7.3.1` | Build tool & dev server with HMR |
 | **React Router DOM** | `^7.13.0` | Client-side routing (SPA navigation) |
 
 ### Styling & Icons
+
 | Technology | Version | Purpose |
-|---|---|---|
+| --- | --- | --- |
 | **Vanilla CSS** | — | Custom design system with CSS variables, no framework needed |
 | **Lucide React** | `^0.564.0` | Beautiful, consistent SVG icon set |
 
 ### PDF Processing
+
 | Library | Version | Purpose |
-|---|---|---|
+| --- | --- | --- |
 | **pdf-lib** | `^1.17.1` | Create, merge, split, rotate, watermark, and modify PDFs in the browser |
 | **pdfjs-dist** | `^5.5.207` | Render PDF pages to canvas (view, extract text, convert to image) |
 | **qpdf-wasm-esm-embedded** | `^1.1.1` | WebAssembly port of QPDF — password protection & unlocking |
@@ -73,27 +79,31 @@ AnyFileForge is an open-source, **privacy-first** web application that handles c
 | **pptxgenjs** | `^4.0.1` | Generate PowerPoint `.pptx` files from PDF page renders |
 
 ### File & Archive Utilities
+
 | Library | Version | Purpose |
 |---|---|---|
 | **jszip** | `^3.10.1` | Create and read `.zip` archives (batch download multiple output files) |
 
 ### Drag & Drop
+
 | Library | Version | Purpose |
-|---|---|---|
+| --- | --- | --- |
 | **react-dnd** | `^16.0.1` | Drag-and-drop framework for React (PDF page organizer) |
 | **react-dnd-html5-backend** | `^16.0.1` | HTML5 drag-and-drop backend for `react-dnd` |
 | **dnd-core** | `^16.0.1` | Core state management engine for `react-dnd` |
 
 ### Internationalization (i18n)
+
 | Library | Version | Purpose |
-|---|---|---|
+| --- | --- | --- |
 | **i18next** | `^25.8.7` | Internationalization framework |
 | **react-i18next** | `^16.5.4` | React bindings for i18next (`useTranslation` hook) |
 | **i18next-browser-languagedetector** | `^8.2.1` | Auto-detects user's browser language |
 
 ### Backend-as-a-Service (Firebase)
+
 | Service | Version | Purpose |
-|---|---|---|
+| --- | --- | --- |
 | **firebase** | `^12.9.0` | Firebase JavaScript SDK |
 | **Firebase Auth** | — | Email/password and Google Sign-In authentication |
 | **Firebase Firestore** | — | NoSQL database for user profiles, projects, feedback |
@@ -101,14 +111,16 @@ AnyFileForge is an open-source, **privacy-first** web application that handles c
 | **firebase-tools** | `^15.6.0` | CLI tool for deploying to Firebase Hosting |
 
 ### Progressive Web App (PWA)
+
 | Library | Version | Purpose |
-|---|---|---|
+| --- | --- | --- |
 | **vite-plugin-pwa** | `^1.2.0` | Generates PWA manifest and service worker via Workbox |
 | **workbox-window** | `^7.4.0` | Manages service worker lifecycle & update notifications |
 
 ### Dev Dependencies
+
 | Tool | Version | Purpose |
-|---|---|---|
+| --- | --- | --- |
 | **@vitejs/plugin-react** | `^5.1.4` | Vite plugin for React — Fast Refresh, JSX transform |
 | **ESLint** | `^9.39.1` | JavaScript/JSX linter for code quality |
 | **eslint-plugin-react-hooks** | `^7.0.1` | ESLint rules for correct React Hooks usage |
@@ -123,7 +135,7 @@ AnyFileForge is an open-source, **privacy-first** web application that handles c
 > The backend server handles computationally heavy file operations that would be too slow or memory-intensive in the browser.
 
 | Technology | Version | Purpose |
-|---|---|---|
+| --- | --- | --- |
 | **Node.js** | LTS | Server runtime |
 | **Express** | `^4.18.2` | HTTP server framework for REST API routes |
 | **Multer** | `^1.4.5-lts.1` | Multipart form data parser — handles file uploads |
@@ -140,6 +152,7 @@ AnyFileForge is an open-source, **privacy-first** web application that handles c
 ## 🚀 Quick Start Guide
 
 ### 1. Clone & Install
+
 ```bash
 git clone https://github.com/yourusername/anyfileforge.git
 cd anyfileforge
@@ -147,23 +160,29 @@ npm install
 ```
 
 ### 2. Configure Environment
+
 ```bash
 cp .env.example .env
 ```
+
 Open `.env` and fill in your Firebase credentials (see [Firebase Setup](#-firebase-setup) below).
 
 ### 3. Run Locally
+
 ```bash
 npm run dev
 ```
+
 Visit `http://localhost:5173` to see the app in action!
 
 ### 4. (Optional) Run the Backend Server
+
 ```bash
 cd server
 npm install
 npm run dev
 ```
+
 The server runs on `http://localhost:3001` by default.
 
 ---
@@ -258,6 +277,7 @@ This project is licensed under the **MIT License** — see the [LICENSE](LICENSE
 ## 🎯 Roadmap
 
 ### Phase 1: Core Features *(Current)*
+
 - [x] Full UI and navigation
 - [x] 25+ PDF tools (merge, split, compress, convert, sign, protect…)
 - [x] 13+ Image tools (resize, crop, compress, convert, watermark…)
@@ -268,6 +288,7 @@ This project is licensed under the **MIT License** — see the [LICENSE](LICENSE
 - [x] Drag-and-drop PDF page organizer
 
 ### Phase 2: Advanced Features
+
 - [ ] Batch processing with progress tracking
 - [x] REST API for programmatic access
 - [ ] Advanced PDF annotations and form filling
@@ -275,6 +296,7 @@ This project is licensed under the **MIT License** — see the [LICENSE](LICENSE
 - [x] Expanded researcher tools (HDF5, Parquet, NetCDF)
 
 ### Phase 3: Premium Features
+
 - [ ] Extended cloud storage duration
 - [ ] Priority processing queue
 - [ ] Team collaboration and file sharing
@@ -286,7 +308,7 @@ This project is licensed under the **MIT License** — see the [LICENSE](LICENSE
 ## 🙏 Acknowledgments
 
 | Library | Use |
-|---------|-----|
+| --------- | ----- |
 | [React](https://reactjs.org/) | UI framework |
 | [Vite](https://vitejs.dev/) | Build tool & dev server |
 | [Firebase](https://firebase.google.com/) | Auth, database, storage |
@@ -303,7 +325,7 @@ This project is licensed under the **MIT License** — see the [LICENSE](LICENSE
 ## 👨‍💻 Developer & Contact
 
 | Field | Details |
-|-------|---------|
+| ------- | --------- |
 | **Name** | Sumit Prasad |
 | **Role** | Full-Stack Software Engineer |
 | **GitHub Profile** | [@Sumit-5002](https://github.com/Sumit-5002) |

@@ -132,6 +132,7 @@ const costlyRouteLimiter = rateLimit({
 });
 app.use('/api/image/html-to-image', costlyRouteLimiter);
 app.use('/api/pdf/ocr', costlyRouteLimiter);
+app.use('/api/engineer/regex-test', costlyRouteLimiter);
 
 // Body parser middleware
 app.use(express.json({ limit: JSON_BODY_LIMIT }));

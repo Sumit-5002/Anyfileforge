@@ -13,6 +13,7 @@ import {
 } from 'chart.js';
 import { Bar, Line } from 'react-chartjs-2';
 import DOMPurify from 'dompurify';
+import serverProcessingService from '../../services/serverProcessingService';
 import 'katex/dist/katex.min.css';
 import './TextToolRunner.css';
 
@@ -64,6 +65,8 @@ function TextToolRunner({ tool }) {
     const [replace, setReplace] = useState('');
     const [flags, setFlags] = useState('g');
     const [isDecode, setIsDecode] = useState(false);
+    const [regexExecutionMode, setRegexExecutionMode] = useState('browser');
+    const [isServerRegexRunning, setIsServerRegexRunning] = useState(false);
 
     // UI states
     const [copied, setCopied] = useState(false);
@@ -79,15 +82,19 @@ function TextToolRunner({ tool }) {
             return;
         }
 
+        // Server mode runs only after an explicit click, so editing inputs
+        // never sends repeated requests or consumes the remote rate limit.
+        if (tool.id === 'regex-tester' && regexExecutionMode === 'server') return;
+
         const timer = setTimeout(() => {
             handleRun();
         }, 400);
 
         return () => clearTimeout(timer);
-    }, [input, regex, replace, flags, isDecode, tool.id]);
+    }, [input, regex, replace, flags, isDecode, regexExecutionMode, tool.id]);
 
 
-    const handleRun = () => {
+    const handleRun = async () => {
         setError('');
         setChartData(null);
 
@@ -144,8 +151,38 @@ function TextToolRunner({ tool }) {
                 setOutput(html.startsWith('<') ? html : `<p>${html}</p>`);
             } else if (tool.id === 'regex-tester') {
                 if (!regex) { setOutput('Enter a regex pattern.'); return; }
+                if (regexExecutionMode === 'server') {
+                    setIsServerRegexRunning(true);
+                    try {
+                        const result = await serverProcessingService.testRegex(regex, input, flags, replace);
+                        const matches = result.matches || [];
+                        if (matches.length === 0) {
+                            setOutput('No matches found.');
+                            return;
+                        }
+
+                        const summary = matches.map((match, index) => {
+                            const groups = match.groups?.length
+                                ? `\n  Groups: ${JSON.stringify(match.groups)}`
+                                : '';
+                            return `Match ${index + 1}: "${match.match}" at index ${match.index}${groups}`;
+                        }).join('\n\n');
+
+                        let outStr = `Found ${result.matchCount} matches:\n\n${summary}`;
+                        if (typeof result.replacementResult === 'string') {
+                            outStr += `\n\n-------------------\nREPLACEMENT RESULT:\n\n${result.replacementResult}`;
+                        }
+                        setOutput(outStr);
+                    } finally {
+                        setIsServerRegexRunning(false);
+                    }
+                    return;
+                }
+
                 const re = new RegExp(regex, flags);
-                const all = [...input.matchAll(re)];
+                const all = re.global
+                    ? [...input.matchAll(re)]
+                    : (input.match(re) ? [input.match(re)] : []);
                 if (all.length === 0) { setOutput('No matches found.'); return; }
 
                 const summary = all.map((m, i) => {
@@ -244,6 +281,36 @@ function TextToolRunner({ tool }) {
                 <div className="text-tool-controls">
                     {showRegexInputs && (
                         <div className="control-group">
+                            {tool.serverSupported && (
+                                <div className="regex-input-wrapper flex items-center gap-2 mb-3">
+                                    <span className="text-[10px] font-black uppercase tracking-widest opacity-50">Run in</span>
+                                    <button
+                                        type="button"
+                                        className={`toggle-btn ${regexExecutionMode === 'browser' ? 'active' : ''}`}
+                                        disabled={isServerRegexRunning}
+                                        onClick={() => { setRegexExecutionMode('browser'); setError(''); }}
+                                    >Browser</button>
+                                    <button
+                                        type="button"
+                                        className={`toggle-btn ${regexExecutionMode === 'server' ? 'active' : ''}`}
+                                        disabled={isServerRegexRunning}
+                                        onClick={() => { setRegexExecutionMode('server'); setOutput(''); setError(''); }}
+                                    >Server</button>
+                                    {regexExecutionMode === 'server' && (
+                                        <>
+                                            <span className="text-[10px] opacity-50">Pattern and test text go to the backend. A sleeping free server may take about a minute to wake.</span>
+                                            <button
+                                                type="button"
+                                                className="btn btn-primary"
+                                                disabled={isServerRegexRunning || !regex || !input}
+                                                onClick={handleRun}
+                                            >
+                                                {isServerRegexRunning ? 'Testing…' : 'Test on server'}
+                                            </button>
+                                        </>
+                                    )}
+                                </div>
+                            )}
                             <div className="regex-input-wrapper flex items-center">
                                 <span className="regex-slash text-xl opacity-30">/</span>
                                 <input
@@ -252,6 +319,7 @@ function TextToolRunner({ tool }) {
                                     onChange={(e) => setRegex(e.target.value)}
                                     placeholder="pattern"
                                     className="regex-input bg-transparent border-none outline-none px-2 font-mono"
+                                    disabled={isServerRegexRunning}
                                 />
                                 <span className="regex-slash text-xl opacity-30">/</span>
                                 <div className="regex-flags-toggles flex items-center gap-1 ml-3">
@@ -263,6 +331,7 @@ function TextToolRunner({ tool }) {
                                                 key={f}
                                                 type="button"
                                                 onClick={() => setFlags(isActive ? flags.replace(f, '') : flags + f)}
+                                                disabled={isServerRegexRunning}
                                                 className={`flag-badge-pro ${isActive ? 'active' : ''}`}
                                                 title={labels[f]}
                                                 style={{
@@ -291,6 +360,7 @@ function TextToolRunner({ tool }) {
                                     onChange={(e) => setReplace(e.target.value)}
                                     placeholder="replacement string"
                                     className="regex-input bg-white/5 border border-white/5 px-3 py-1.5 rounded-lg font-mono text-sm"
+                                    disabled={isServerRegexRunning}
                                 />
                             </div>
                         </div>
@@ -321,6 +391,7 @@ function TextToolRunner({ tool }) {
                                 onChange={(e) => setInput(e.target.value)}
                                 placeholder="Paste or type your data here..."
                                 spellCheck="false"
+                                disabled={isServerRegexRunning}
                             />
                         </div>
                     </div>

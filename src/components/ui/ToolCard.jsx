@@ -5,10 +5,12 @@ import './ToolCard.css';
 
 function ToolCard({ tool, isSelected, to }) {
     const Icon = tool.icon;
-    const modeLabel = tool.mode === 'server'
+    const modeLabel = tool.serverSupported
+        ? 'Browser / Server'
+        : tool.mode === 'server'
         ? 'Server'
         : (tool.onlineModeSelected && !tool.serverSupported ? 'Offline only' : 'Offline');
-    const modeClass = tool.mode === 'server' ? 'mode-server' : 'mode-serverless';
+    const modeClass = tool.serverSupported || tool.mode === 'server' ? 'mode-server' : 'mode-serverless';
 
     const isOnlineWorkspace = typeof window !== 'undefined' && window.localStorage.getItem('anyfileforge_mode') === 'online';
     const showProBadge = tool.isPro && isOnlineWorkspace;
@@ -21,8 +23,8 @@ function ToolCard({ tool, isSelected, to }) {
             {tool.mode && (
                 <span
                     className={`mode-badge ${modeClass}`}
-                    aria-label={tool.mode === 'server' ? (isOnlineWorkspace ? 'Server Enhanced' : 'Server Optimized (Better Results on Server)') : 'Works offline (serverless)'}
-                    title={tool.mode === 'server' ? 'Processed by the AnyFileForge server' : (tool.onlineModeSelected && !tool.serverSupported ? 'Server processing is not connected for this tool yet' : 'Processed in your browser')}
+                    aria-label={tool.serverSupported ? 'Available in browser or server mode' : tool.mode === 'server' ? (isOnlineWorkspace ? 'Server Enhanced' : 'Server Optimized (Better Results on Server)') : 'Works offline (serverless)'}
+                    title={tool.serverSupported ? 'Choose browser or server processing in the tool' : tool.mode === 'server' ? 'Processed by the AnyFileForge server' : (tool.onlineModeSelected && !tool.serverSupported ? 'Server processing is not connected for this tool yet' : 'Processed in your browser')}
                 >
                     {tool.mode === 'server' && !isOnlineWorkspace ? 'Server Optimized' : modeLabel}
                 </span>

@@ -79,7 +79,7 @@ router.post('/base64', (req, res) => {
 // Regex Tester
 router.post('/regex-test', (req, res) => {
     try {
-        const { pattern, flags, testString } = req.body;
+        const { pattern, flags, testString, replace = '' } = req.body;
 
         if (typeof pattern !== 'string' || typeof testString !== 'string') {
             return res.status(400).json({ error: 'Pattern and test string are required and must be strings' });
@@ -91,6 +91,10 @@ router.post('/regex-test', (req, res) => {
 
         if (testString.length > 10240) {
             return res.status(400).json({ error: 'Test string is too long (max 10240 characters)' });
+        }
+
+        if (typeof replace !== 'string' || replace.length > 10240) {
+            return res.status(400).json({ error: 'Replacement text must be a string no longer than 10240 characters' });
         }
 
         if (flags && typeof flags !== 'string') {
@@ -105,21 +109,22 @@ router.post('/regex-test', (req, res) => {
             let match;
             if (regex.global) {
                 while ((match = regex.exec(testString)) !== null) {
-                    results.push({ match: match[0], index: match.index });
+                    results.push({ match: match[0], index: match.index, groups: Array.from(match).slice(1) });
                     if (regex.lastIndex === match.index) regex.lastIndex++;
                 }
             } else {
                 match = regex.exec(testString);
-                if (match) results.push({ match: match[0], index: match.index });
+                if (match) results.push({ match: match[0], index: match.index, groups: Array.from(match).slice(1) });
             }
             result = {
                 matches: results,
                 test: results.length > 0,
-                matchCount: results.length
+                matchCount: results.length,
+                replacementResult: replace ? testString.replace(new RegExp(pattern, flags || ''), replace) : null
             };
         `;
 
-        const context = { pattern, flags, testString, result: null };
+        const context = { pattern, flags, testString, replace, result: null };
         vm.runInNewContext(script, context, { timeout: 2000 }); // 2 second timeout
 
         if (!context.result) {

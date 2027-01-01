@@ -52,6 +52,17 @@ VITE_SERVER_URL=http://localhost:5000
 VITE_PREMIUM_KEEP_ALIVE_MS=480000
 ```
 
+For the Render web service, set these in **Render → your backend service → Environment**:
+
+```env
+NODE_ENV=production
+CLIENT_URL=https://anyfileforge.web.app
+```
+
+`CLIENT_URL` must be the frontend origin. Add `CLIENT_URLS` as a comma-separated list only if the frontend also uses other domains. Render supplies `PORT`; do not set a fixed `PORT` in the Render dashboard. `TRUST_PROXY_HOPS` defaults to `1` for Render. The remaining upload, cleanup, and rate-limit settings have safe defaults shown above, so they are optional.
+
+The Regex Tester server option sends its pattern and test text to this backend. The web app uses `VITE_SERVER_URL` from the GitHub Actions build environment (or its built-in Render URL fallback); it is not a Render backend environment variable.
+
 `VITE_PREMIUM_KEEP_ALIVE_MS` keeps premium online mode warm-up pings active (default 8 minutes) to reduce cold starts on platforms that sleep inactive services.
 
 ## Running the Server

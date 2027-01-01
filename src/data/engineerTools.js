@@ -26,7 +26,7 @@ const ENGINEER_TOOLS = [
                 description: 'Test and debug regular expressions.', 
                 icon: Search, color: '#DD0031',
                 about: 'Syntax-aware regular expression debugger. It maps expression flags and quantifiers to help identify match failures.',
-                privacy: 'All pattern matching occurs within the browser JavaScript engine.'
+                privacy: 'Browser mode keeps patterns and test text on your device. If you choose server mode, the inputs are sent to the AnyFileForge processing server.'
             }
         ]
     },
