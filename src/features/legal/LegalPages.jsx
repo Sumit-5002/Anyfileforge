@@ -19,7 +19,7 @@ export function PrivacyPage() {
         },
         {
             heading: 'Advertising and Google AdSense',
-            text: 'We use Google AdSense to display ads. Google and its advertising partners may use cookies or similar technologies to store or access information on your device, measure ad performance, and, where permitted by your settings and local requirements, personalize ads based on your visits to this and other websites. Google may also process information such as your IP address and browser or device identifiers. You can manage ad personalization in Google Ads Settings and control cookies through your browser settings. Learn more in Google’s Privacy Policy: https://policies.google.com/privacy.'
+            text: 'This site includes Google AdSense integration and may display ads when advertising is enabled for the site. If ads are served, Google and its advertising partners may use cookies or similar technologies and process information such as your IP address and browser or device identifiers to deliver and measure ads, and to personalize them where permitted by your choices and applicable requirements. For visitors in the EEA, UK, and Switzerland, Google requires publishers serving ads to use a Google-certified consent management platform integrated with the IAB Transparency and Consent Framework. Google’s Privacy Policy: https://policies.google.com/privacy.'
         },
         {
             heading: 'Firebase and Feedback',
@@ -33,7 +33,7 @@ export function PrivacyPage() {
                 title="Privacy Policy - AnyFileForge"
                 description="We process all files locally. Read our privacy-first commitment to your data security."
             />
-            <SimplePage title="Privacy Policy" lastUpdated="February 2026" content={content} />
+            <SimplePage title="Privacy Policy" lastUpdated="January 2027" content={content} />
         </>
     );
 }
@@ -42,11 +42,11 @@ export function TermsPage() {
     const content = [
         {
             heading: 'Acceptance of Terms',
-            text: 'By using AnyFileForge, you agree to these terms. Since we process everything locally, you are responsible for the files you process and any copyright restrictions associated with them.'
+            text: 'By using AnyFileForge, you agree to these terms. Some tools process files locally in your browser; selected server mode operations send the files needed for processing to our backend. You are responsible for the files you process and for complying with any copyright restrictions that apply to them.'
         },
         {
             heading: 'Fair Use',
-            text: 'Offline serverless tools are free for personal and professional use. Online/server processing and optional storage are paid features. Automated scraping or abuse of infrastructure is prohibited.'
+            text: 'Offline browser-based tools are available for personal and professional use. Online/server processing and optional storage may require a paid plan. Automated scraping or abuse of infrastructure is prohibited.'
         },
         {
             heading: 'Disclaimer',
@@ -60,7 +60,7 @@ export function TermsPage() {
                 title="Terms of Service - AnyFileForge"
                 description="Usage terms for the AnyFileForge platform. Free for personal and professional use."
             />
-            <SimplePage title="Terms of Service" lastUpdated="February 2026" content={content} />
+            <SimplePage title="Terms of Service" lastUpdated="January 2027" content={content} />
         </>
     );
 }
@@ -117,7 +117,7 @@ export function SecurityPage() {
         },
         {
             heading: 'Browser Storage Policy',
-            text: 'AnyFileForge uses localStorage only for user preferences (theme, processing mode) and session tokens. File data is never written to localStorage, sessionStorage, or IndexedDB. Output files live in memory only.',
+            text: 'Most file tools process files in browser memory and do not upload them in Offline mode. The Markdown viewer automatically saves its draft in localStorage, and the DOI citation tool caches fetched BibTeX there. Clear this site’s browser storage to remove those saved values. Firebase Authentication may also use browser storage to keep you signed in. Do not use the Markdown viewer for sensitive text on a shared device.',
         },
         {
             heading: 'Authentication Security',
@@ -135,7 +135,7 @@ export function SecurityPage() {
                 title="Security - AnyFileForge"
                 description="How AnyFileForge protects your files with local-first WASM processing, HTTPS, and zero file logging."
             />
-            <SimplePage title="Security" lastUpdated="April 2026" content={content} />
+            <SimplePage title="Security" lastUpdated="January 2027" content={content} />
         </>
     );
 }
