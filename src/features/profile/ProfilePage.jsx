@@ -45,7 +45,7 @@ function ProfilePage() {
 
     if (!user) {
         return (
-            <div className="profile-page">
+            <div className="profile-page bg-mesh">
                 <SeoHead title="Profile - AnyFileForge" description="Your AnyFileForge account." robots="noindex, nofollow" />
                 <div className="container">
                     <div className="profile-card profile-guest-card">
@@ -77,7 +77,7 @@ function ProfilePage() {
     return (
         <>
             <SeoHead title={`${displayName} – AnyFileForge`} description="Manage your AnyFileForge profile and subscription." robots="noindex, nofollow" />
-            <div className="profile-page">
+            <div className="profile-page bg-mesh">
                 <div className="container">
 
                     {/* Hero Card */}

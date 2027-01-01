@@ -117,7 +117,7 @@ function PricingPage() {
                 title="Support & Premium - AnyFileForge"
                 description="Support open-source development and unlock premium features. No ads, cloud processing, and prioritized support."
             />
-            <div className="pricing-page donation-mode">
+            <div className="pricing-page donation-mode bg-mesh">
                 <div className="container">
                     <div className="page-header">
                         <div className="heart-badge float">

@@ -146,7 +146,7 @@ function GenericFileTool({
                     {results.length > 0 && (
                         <button className="btn-primary-gradient py-4 rounded-2xl flex items-center justify-center gap-2 transform active:scale-95 transition-all shadow-xl" onClick={downloadAll}>
                             <Download size={18} /> 
-                            <span className="font-black italic tracking-tighter uppercase text-xs">Commit_Sync</span>
+                            <span className="font-bold uppercase text-xs">Download All</span>
                         </button>
                     )}
                 </div>
@@ -157,8 +157,8 @@ function GenericFileTool({
                     <div className="flex items-center gap-4 mb-8 px-2">
                         <div className="p-2.5 bg-white/5 rounded-xl"><Layers size={20} className="text-slate-500"/></div>
                         <div>
-                            <h3 className="text-sm font-black italic uppercase tracking-widest text-white">Source_Sequence</h3>
-                            <p className="text-[10px] font-black uppercase tracking-widest text-slate-600">Active Buffer Registry</p>
+                            <h3 className="text-sm font-bold uppercase tracking-wider text-white">Selected Files</h3>
+                            <p className="text-xs text-slate-400">Ready to process</p>
                         </div>
                     </div>
                     
@@ -208,7 +208,7 @@ function GenericFileTool({
                                     )}
                                     <div className="file-item-info flex-grow min-w-0">
                                         <div className="file-item-name font-mono text-sm font-bold text-slate-200 mb-1 truncate" title={file.name}>{file.name}</div>
-                                        <div className="file-item-size text-[10px] font-black uppercase tracking-widest text-slate-600">{(file.size / 1024).toFixed(1)} KB Buffer</div>
+                                        <div className="file-item-size text-xs text-slate-400">{(file.size / 1024).toFixed(1)} KB</div>
                                     </div>
                                     {isImageFile(file) && (
                                         <button
@@ -219,8 +219,8 @@ function GenericFileTool({
                                         </button>
                                     )}
                                     {hasResult && (
-                                        <div className="px-4 py-2 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded-xl text-[10px] font-black italic tracking-tighter">
-                                            RESOLVED
+                                        <div className="px-4 py-2 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded-xl text-xs font-bold">
+                                            DONE
                                         </div>
                                     )}
                                     <button 

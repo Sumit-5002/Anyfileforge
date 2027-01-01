@@ -49,7 +49,7 @@ function ProjectsPage() {
 
     if (!user) {
         return (
-            <div className="projects-page">
+            <div className="projects-page bg-mesh">
                 <div className="container">
                     <div className="projects-empty">
                         <h1>Projects</h1>
@@ -67,7 +67,7 @@ function ProjectsPage() {
     return (
         <>
         <SeoHead title="Projects - AnyFileForge" description="Manage your saved AnyFileForge projects." robots="noindex, nofollow" />
-        <div className="projects-page">
+        <div className="projects-page bg-mesh">
             <div className="container">
                 <div className="projects-header">
                     <div>

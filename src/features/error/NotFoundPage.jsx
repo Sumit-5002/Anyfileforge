@@ -58,7 +58,7 @@ function NotFoundPage() {
                 description="The page you are looking for doesn't exist on AnyFileForge."
                 robots="noindex, nofollow"
             />
-            <div className="notfound-page">
+            <div className="notfound-page bg-mesh">
                 <canvas ref={canvasRef} className="notfound-canvas" />
 
                 <div className="notfound-content">
