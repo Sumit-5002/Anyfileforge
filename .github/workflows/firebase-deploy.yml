@@ -38,18 +38,6 @@ jobs:
           VITE_GOOGLE_CLIENT_ID: ${{ secrets.VITE_GOOGLE_CLIENT_ID }}
           VITE_GOOGLE_API_KEY: ${{ secrets.VITE_GOOGLE_API_KEY }}
 
-      - name: Deploy Firestore and Storage rules
-        if: github.ref == 'refs/heads/main'
-        env:
-          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-          FIREBASE_PROJECT_ID: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}
-        run: |
-          credentials_file="$(mktemp)"
-          trap 'rm -f "$credentials_file"' EXIT
-          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$credentials_file"
-          # Spark projects have no provisioned Firebase Storage bucket; deploy Firestore rules only.
-          GOOGLE_APPLICATION_CREDENTIALS="$credentials_file" npx --yes firebase-tools@14 deploy --only firestore:rules --project "$FIREBASE_PROJECT_ID" --non-interactive
-
       - name: Deploy to Firebase
         if: github.ref == 'refs/heads/main'
         # v0.12.0 declares Node 24 and deploys the already-built Hosting bundle.
