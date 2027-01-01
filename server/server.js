@@ -77,6 +77,10 @@ if (typeof cleanupTimer.unref === 'function') {
 // Security middleware
 app.use(helmet());
 
+// Render sits behind one trusted proxy; using the proxy IP lets rate limits
+// distinguish visitors instead of counting the whole site as one client.
+app.set('trust proxy', Number(process.env.TRUST_PROXY_HOPS || 1));
+
 // CORS configuration - Allow production and local development
 const allowedOrigins = [
     process.env.CLIENT_URL,
@@ -117,6 +121,17 @@ const limiter = rateLimit({
     message: 'Too many requests from this IP, please try again later.'
 });
 app.use('/api/', limiter);
+
+// Expensive URL fetches and OCR need a lower ceiling than small JSON APIs.
+const costlyRouteLimiter = rateLimit({
+    windowMs: 60 * 1000,
+    max: 10,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: 'This operation is temporarily rate limited. Please try again shortly.'
+});
+app.use('/api/image/html-to-image', costlyRouteLimiter);
+app.use('/api/pdf/ocr', costlyRouteLimiter);
 
 // Body parser middleware
 app.use(express.json({ limit: JSON_BODY_LIMIT }));

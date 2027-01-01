@@ -1,5 +1,6 @@
 import { marked } from 'marked';
 import hljs from 'highlight.js';
+import DOMPurify from 'dompurify';
 
 export const parseIpynb = async (file) => {
     const text = await file.text();
@@ -106,7 +107,9 @@ export const parseIpynb = async (file) => {
 
         return {
             type: cell.cell_type,
-            html: htmlContent
+            // Notebooks can contain arbitrary raw HTML/SVG in markdown and
+            // output cells. Sanitize it before React inserts it into the DOM.
+            html: DOMPurify.sanitize(htmlContent)
         };
     });
 

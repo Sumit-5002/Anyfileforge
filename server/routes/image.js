@@ -2,16 +2,26 @@ import express from 'express';
 import sharp from 'sharp';
 import fs from 'fs/promises';
 import dns from 'dns';
+import http from 'http';
+import https from 'https';
+import { isIP } from 'net';
 
 const router = express.Router();
 
 const isInternalIP = (ip) => {
     if (!ip) return false;
     // Normalize IPv4-mapped IPv6 addresses (e.g., ::ffff:127.0.0.1)
-    const normalizedIP = ip.startsWith('::ffff:') ? ip.slice(7) : ip;
+    let normalizedIP = ip.toLowerCase();
+    if (normalizedIP.startsWith('::ffff:')) {
+        const mappedAddress = normalizedIP.slice(7);
+        const mappedHex = mappedAddress.match(/^([\da-f]{1,4}):([\da-f]{1,4})$/i);
+        normalizedIP = mappedHex
+            ? `${parseInt(mappedHex[1], 16) >> 8}.${parseInt(mappedHex[1], 16) & 255}.${parseInt(mappedHex[2], 16) >> 8}.${parseInt(mappedHex[2], 16) & 255}`
+            : mappedAddress;
+    }
 
     // Check for loopback (127.0.0.0/8, ::1)
-    if (normalizedIP === '::1' || normalizedIP.startsWith('127.')) return true;
+    if (normalizedIP === '::1' || normalizedIP.startsWith('127.') || normalizedIP.startsWith('0.')) return true;
     // Check for private ranges
     if (normalizedIP.startsWith('10.') ||
         normalizedIP.startsWith('192.168.') ||
@@ -21,7 +31,10 @@ const isInternalIP = (ip) => {
             return second >= 16 && second <= 31;
         })())) return true;
     // Check for IPv6 unique local/link-local addresses
-    if (normalizedIP.startsWith('fe80:') || normalizedIP.startsWith('fc00:') || normalizedIP.startsWith('fd00:') || normalizedIP === '::' || normalizedIP === '0.0.0.0') return true;
+    const firstIPv6Block = Number.parseInt(normalizedIP.split(':')[0], 16);
+    if (normalizedIP.startsWith('fc') || normalizedIP.startsWith('fd') ||
+        (firstIPv6Block >= 0xfe80 && firstIPv6Block <= 0xfebf) ||
+        normalizedIP === '::' || normalizedIP === '0.0.0.0') return true;
 
     return false;
 };
@@ -41,6 +54,46 @@ const toPlainText = (html = '') =>
         .replace(/<[^>]+>/g, ' ')
         .replace(/\s+/g, ' ')
         .trim();
+
+// Connect to the already-validated address while keeping the original URL
+// hostname for the HTTP Host header and HTTPS certificate validation.
+const fetchPinnedPage = (url, address, maxBytes) => new Promise((resolve, reject) => {
+    const transport = url.protocol === 'https:' ? https : http;
+    const family = isIP(address);
+    const request = transport.get(url, {
+        headers: { 'User-Agent': 'AnyFileForge-Server/1.0 (+html-to-image)' },
+        servername: url.hostname,
+        lookup: (_hostname, options, callback) => {
+            if (options?.all) return callback(null, [{ address, family }]);
+            callback(null, address, family);
+        }
+    }, (response) => {
+        const declaredLength = Number(response.headers['content-length']);
+        if (Number.isFinite(declaredLength) && declaredLength > maxBytes) {
+            response.destroy();
+            return reject(Object.assign(new Error('The target page is too large to process.'), { status: 413 }));
+        }
+
+        const chunks = [];
+        let totalBytes = 0;
+        response.on('data', (chunk) => {
+            totalBytes += chunk.length;
+            if (totalBytes > maxBytes) {
+                response.destroy(Object.assign(new Error('The target page is too large to process.'), { status: 413 }));
+                return;
+            }
+            chunks.push(chunk);
+        });
+        response.on('end', () => resolve({
+            status: response.statusCode || 502,
+            body: Buffer.concat(chunks)
+        }));
+        response.on('error', reject);
+    });
+
+    request.setTimeout(10_000, () => request.destroy(new Error('The target page took too long to respond.')));
+    request.on('error', reject);
+});
 
 // Resize image
 router.post('/resize', async (req, res) => {
@@ -264,8 +317,15 @@ router.post('/html-to-image', async (req, res) => {
             return res.status(400).json({ error: 'Invalid URL format.' });
         }
 
-        if (!['http:', 'https:'].includes(parsed.protocol)) {
+        if (!['http:', 'https:'].includes(parsed.protocol) || parsed.username || parsed.password) {
             return res.status(400).json({ error: 'Only http/https URLs are supported.' });
+        }
+
+        if (parsed.port && !(
+            (parsed.protocol === 'http:' && parsed.port === '80') ||
+            (parsed.protocol === 'https:' && parsed.port === '443')
+        )) {
+            return res.status(400).json({ error: 'Only standard web ports are supported.' });
         }
 
         // SSRF protection: Resolve hostname and check for internal IPs
@@ -280,21 +340,19 @@ router.post('/html-to-image', async (req, res) => {
             return res.status(400).json({ error: 'Could not resolve hostname.' });
         }
 
-        // Mitigate DNS rebinding: Fetch using the resolved IP and a Host header
-        const targetUrl = `${parsed.protocol}//${resolvedIP}${parsed.pathname}${parsed.search}`;
-        const response = await fetch(targetUrl, {
-            redirect: 'follow',
-            headers: {
-                'User-Agent': 'AnyFileForge-Server/1.0 (+html-to-image)',
-                'Host': parsed.hostname
-            }
-        });
+        // Pin the connection to the checked IP; redirects are rejected below.
+        const maxResponseBytes = 1024 * 1024;
+        const response = await fetchPinnedPage(parsed, resolvedIP, maxResponseBytes);
 
-        if (!response.ok) {
+        if (response.status >= 300 && response.status < 400) {
+            return res.status(400).json({ error: 'Redirected URLs are not supported.' });
+        }
+
+        if (response.status < 200 || response.status >= 300) {
             return res.status(502).json({ error: `Unable to fetch URL (${response.status}).` });
         }
 
-        const html = await response.text();
+        const html = response.body.toString('utf8');
         const titleMatch = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
         const title = titleMatch ? titleMatch[1].trim() : parsed.hostname;
         const snippet = toPlainText(html).slice(0, 380);
@@ -334,7 +392,7 @@ router.post('/html-to-image', async (req, res) => {
         return res.send(imageBuffer);
     } catch (error) {
         console.error('HTML to image error:', error);
-        return res.status(500).json({ error: 'Failed to convert webpage to image' });
+        return res.status(error.status || 502).json({ error: error.status === 413 ? error.message : 'Failed to convert webpage to image' });
     }
 });
 

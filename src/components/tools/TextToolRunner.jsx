@@ -12,6 +12,7 @@ import {
     LineElement
 } from 'chart.js';
 import { Bar, Line } from 'react-chartjs-2';
+import DOMPurify from 'dompurify';
 import 'katex/dist/katex.min.css';
 import './TextToolRunner.css';
 
@@ -369,7 +370,7 @@ function TextToolRunner({ tool }) {
                                     </pre>
                                 </div>
                             ) : isMarkdown ? (
-                                <div className="markdown-preview-content p-8" dangerouslySetInnerHTML={{ __html: output || '<div class="empty-state">Preview will appear here</div>' }} />
+                                <div className="markdown-preview-content p-8" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(output || '<div class="empty-state">Preview will appear here</div>') }} />
                             ) : (
                                 <>
                                     <LineNumbers text={output} />
