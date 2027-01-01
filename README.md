@@ -16,7 +16,8 @@ AnyFileForge is an open-source, **privacy-first** web application that handles c
 
 ## 🌟 Why AnyFileForge?
 
-- **🔒 Privacy First** — All processing happens client-side (in your browser). Your files are never uploaded to our servers unless you explicitly opt-in.
+- **🔒 100% Serverless Tools** — All **65** file tools run locally in your browser. Files never leave your device for processing.
+- **👥 Projects & Collaborators** — Powered by Firebase Auth & Firestore with email-based invites and team Workflow Checklists.
 - **⚡ Blazing Fast** — Powered by WebAssembly (`qpdf-wasm`, `pdfjs-dist`) and modern browser APIs.
 - **🛠️ Specialized Tools** — Custom-built utilities for Software Engineers and Academic Researchers, not just generic converters.
 - **📱 Fully Responsive** — Works perfectly on Desktop, Tablet, and Mobile.
@@ -218,7 +219,17 @@ service firebase.storage {
 
 ## 📁 File Structure
 
-See **[FILE_STRUCTURE.md](FILE_STRUCTURE.md)** for a detailed, annotated breakdown of every folder and file in the project.
+See **[docs/FILE_STRUCTURE.md](docs/FILE_STRUCTURE.md)** for a detailed, annotated breakdown of every folder and file in the project.
+
+---
+
+## 🧪 Tests & Quality Checks
+
+```bash
+npm run test     # Unit tests (node --test)
+npm run lint     # ESLint checks
+npm run build    # Sitemap + production Vite build
+```
 
 ---
 
