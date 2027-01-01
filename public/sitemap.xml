@@ -49,5 +49,11 @@
   <url><loc>https://anyfileforge.web.app/tools/image-editor</loc></url>
   <url><loc>https://anyfileforge.web.app/tools/image-watermark</loc></url>
   <url><loc>https://anyfileforge.web.app/tools/image-meme</loc></url>
+  <url><loc>https://anyfileforge.web.app/tools/epub-to-pdf</loc></url>
   <url><loc>https://anyfileforge.web.app/tools/markup-render</loc></url>
+  <url><loc>https://anyfileforge.web.app/tools/csv-to-excel</loc></url>
+  <url><loc>https://anyfileforge.web.app/tools/excel-audit</loc></url>
+  <url><loc>https://anyfileforge.web.app/tools/audio-trim</loc></url>
+  <url><loc>https://anyfileforge.web.app/tools/audio-sampler</loc></url>
+  <url><loc>https://anyfileforge.web.app/tools/obj-viewer</loc></url>
 </urlset>

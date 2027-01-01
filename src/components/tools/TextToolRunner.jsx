@@ -13,7 +13,6 @@ import {
 } from 'chart.js';
 import { Bar, Line } from 'react-chartjs-2';
 import 'katex/dist/katex.min.css';
-import { BlockMath } from 'react-katex';
 import './TextToolRunner.css';
 
 ChartJS.register(

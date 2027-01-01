@@ -75,7 +75,15 @@ export const TOOL_RUNNERS = {
     
     // Remaining Specialized Researcher Tools
     'ipynb-to-pdf': lazy(() => import('./researcher/IpynbToPdfTool')),
-    'doi-to-bibtex': lazy(() => import('./researcher/DoiToBibtexTool'))
+    'doi-to-bibtex': lazy(() => import('./researcher/DoiToBibtexTool')),
+
+    // Data, Document, Audio & 3D Tools
+    'csv-to-excel': lazy(() => import('./data/CsvToExcelTool')),
+    'excel-audit': lazy(() => import('./data/ExcelAuditTool')),
+    'epub-to-pdf': lazy(() => import('./document/EpubToPdfTool')),
+    'audio-trim': lazy(() => import('./media/AudioTrimTool')),
+    'audio-sampler': lazy(() => import('./media/AudioSamplerTool')),
+    'obj-viewer': lazy(() => import('./media/ObjViewerTool'))
 };
 
 export default TOOL_RUNNERS;

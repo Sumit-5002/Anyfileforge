@@ -5,7 +5,7 @@ import {
 } from 'lucide-react';
 import ToolWorkspace from '../common/ToolWorkspace';
 import { jsPDF } from 'jspdf';
-import { BlockMath } from 'react-katex';
+import { MathBlock } from '../../../../components/ui/MathBlock';
 import 'katex/dist/katex.min.css';
 import './LatexEditorTool.css';
 
@@ -67,7 +67,7 @@ function LatexEditorTool({ tool }) {
             if (index % 2 === 1) {
                 return (
                     <div key={index} className="math-rendering-box" style={{ margin: '24px 0' }}>
-                        <BlockMath math={part} renderError={(e) => <span style={{color:'#ef4444', fontSize:'12px', fontWeight:'bold'}}>[KaTeX Error]: {e.message}</span>} />
+                        <MathBlock math={part} renderError={(e) => <span style={{color:'#ef4444', fontSize:'12px', fontWeight:'bold'}}>[KaTeX Error]: {e.message}</span>} />
                     </div>
                 );
             }
