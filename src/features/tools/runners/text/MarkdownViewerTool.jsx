@@ -1,5 +1,6 @@
 import React, { useState, useRef, useCallback, useEffect, useMemo } from 'react';
 import { marked } from 'marked';
+import DOMPurify from 'dompurify';
 import hljs from 'highlight.js';
 import katex from 'katex';
 import html2canvas from 'html2canvas';
@@ -266,7 +267,7 @@ export default function MarkdownViewerTool() {
         try {
             const { processed, mathBlocks } = renderMathExpressions(debouncedContent);
             const rawHtml = marked.parse(processed);
-            return restoreMathBlocks(rawHtml, mathBlocks);
+            return DOMPurify.sanitize(restoreMathBlocks(rawHtml, mathBlocks));
         } catch {
             return '<p style="color:#f87171">Render error</p>';
         }
@@ -563,122 +564,131 @@ ${renderedHtml}
                 </div>
             )}
 
-            {/* ── Toolbar ── */}
-            <div className="mdv-toolbar">
-                <div className="mdv-toolbar-title">
-                    <div className="tool-icon"><FileText size={15} /></div>
-                    <span>Markdown</span>
+            {/* ── Toolbar (2 clean rows for consistent layout) ── */}
+            <div className="mdv-toolbar-stack">
+                <div className="mdv-toolbar mdv-toolbar-primary">
+                    <div className="mdv-toolbar-group">
+                        <div className="mdv-toolbar-title">
+                            <div className="tool-icon"><FileText size={15} /></div>
+                            <span>Markdown</span>
+                        </div>
+
+                        <div className="mdv-toolbar-sep" />
+
+                        <button className="mdv-tool-btn" onClick={() => fileInputRef.current?.click()} title="Open Markdown file">
+                            <Upload size={13} /> Open
+                        </button>
+                        <input
+                            ref={fileInputRef}
+                            type="file"
+                            accept=".md,.markdown,.txt,.mdx"
+                            hidden
+                            onChange={(e) => loadFile(e.target.files[0])}
+                        />
+
+                        <button className={`mdv-tool-btn ${copied ? 'success' : ''}`} onClick={handleCopy} title="Copy markdown source">
+                            {copied ? <Check size={13} /> : <Copy size={13} />}
+                            {copied ? 'Copied' : 'Copy'}
+                        </button>
+
+                        <button className={`mdv-tool-btn ${shared ? 'success' : ''}`} onClick={handleShare} title="Share document">
+                            {shared ? <Check size={13} /> : <Share2 size={13} />}
+                            {shared ? 'Shared' : 'Share'}
+                        </button>
+
+                        <button
+                            className="mdv-tool-btn danger"
+                            onClick={() => { if (window.confirm('Clear content?')) { setContent(''); setFilename(''); } }}
+                            title="Clear content"
+                        >
+                            <Trash2 size={13} /> Clear
+                        </button>
+
+                        <div className="mdv-toolbar-sep" />
+
+                        <div className="mdv-export-group">
+                            <button className="mdv-tool-btn" onClick={exportMd} title="Download as .md">
+                                <Download size={13} /> .md
+                            </button>
+                            <button className="mdv-tool-btn" onClick={exportHtml} title="Export as HTML">
+                                <Download size={13} /> HTML
+                            </button>
+                            <button className="mdv-tool-btn" onClick={exportPdf} disabled={Boolean(exporting) || view === 'editor'} title="Export preview as PDF">
+                                <FileDown size={13} /> {exporting === 'pdf' ? '…' : 'PDF'}
+                            </button>
+                            <button className="mdv-tool-btn" onClick={exportPng} disabled={Boolean(exporting) || view === 'editor'} title="Export preview as PNG">
+                                <ImageIcon size={13} /> {exporting === 'png' ? '…' : 'PNG'}
+                            </button>
+                        </div>
+                    </div>
+
+                    <div className="mdv-view-switcher">
+                        {[
+                            { id: 'editor', label: 'Editor', icon: <PenLine size={13} /> },
+                            { id: 'split', label: 'Split', icon: <Columns size={13} /> },
+                            { id: 'preview', label: 'Preview', icon: <Eye size={13} /> },
+                        ].map((v) => (
+                            <button
+                                key={v.id}
+                                id={`mdv-view-${v.id}`}
+                                className={`mdv-view-btn ${view === v.id ? 'active' : ''}`}
+                                onClick={() => setView(v.id)}
+                                aria-pressed={view === v.id}
+                            >
+                                {v.icon}
+                                <span>{v.label}</span>
+                            </button>
+                        ))}
+                    </div>
                 </div>
 
-                <div className="mdv-toolbar-sep" />
+                <div className="mdv-toolbar mdv-toolbar-secondary">
+                    <div className="mdv-toolbar-group">
+                        {toolbarActions.map((act, i) => (
+                            <button
+                                key={i}
+                                className="mdv-tool-btn icon-only"
+                                onClick={() => insertAt(act.before, act.after)}
+                                title={act.label}
+                                aria-label={act.label}
+                            >
+                                {act.icon}
+                            </button>
+                        ))}
+                    </div>
 
-                {toolbarActions.map((act, i) => (
-                    <button
-                        key={i}
-                        className="mdv-tool-btn icon-only"
-                        onClick={() => insertAt(act.before, act.after)}
-                        title={act.label}
-                        aria-label={act.label}
-                    >
-                        {act.icon}
-                    </button>
-                ))}
-
-                <div className="mdv-toolbar-sep" />
-
-                <button className="mdv-tool-btn" onClick={() => fileInputRef.current?.click()} title="Open Markdown file">
-                    <Upload size={13} /> Open
-                </button>
-                <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept=".md,.markdown,.txt,.mdx"
-                    hidden
-                    onChange={(e) => loadFile(e.target.files[0])}
-                />
-
-                <button className="mdv-tool-btn" onClick={exportMd} title="Download as .md">
-                    <Download size={13} /> .md
-                </button>
-                <button className="mdv-tool-btn" onClick={exportHtml} title="Export as HTML">
-                    <Download size={13} /> HTML
-                </button>
-                <button className="mdv-tool-btn" onClick={exportPdf} disabled={Boolean(exporting) || view === 'editor'} title="Export preview as PDF">
-                    <FileDown size={13} /> {exporting === 'pdf' ? '…' : 'PDF'}
-                </button>
-                <button className="mdv-tool-btn" onClick={exportPng} disabled={Boolean(exporting) || view === 'editor'} title="Export preview as PNG">
-                    <ImageIcon size={13} /> {exporting === 'png' ? '…' : 'PNG'}
-                </button>
-
-                <button className={`mdv-tool-btn ${copied ? 'success' : ''}`} onClick={handleCopy} title="Copy markdown source">
-                    {copied ? <Check size={13} /> : <Copy size={13} />}
-                    {copied ? 'Copied' : 'Copy'}
-                </button>
-
-                <button className={`mdv-tool-btn ${shared ? 'success' : ''}`} onClick={handleShare} title="Share document">
-                    {shared ? <Check size={13} /> : <Share2 size={13} />}
-                    {shared ? 'Shared' : 'Share'}
-                </button>
-
-                <button
-                    className={`mdv-tool-btn ${showToc ? 'active' : ''}`}
-                    onClick={() => setShowToc((prev) => !prev)}
-                    title="Toggle Table of Contents"
-                >
-                    <ListTree size={13} /> TOC
-                </button>
-
-                <button
-                    className={`mdv-tool-btn ${syncScroll ? 'active' : ''}`}
-                    onClick={() => setSyncScroll((prev) => !prev)}
-                    title="Toggle synchronized scrolling"
-                >
-                    <Link2 size={13} /> Sync
-                </button>
-
-                <button
-                    className="mdv-tool-btn icon-only"
-                    onClick={() => setPreviewTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
-                    title={`Switch preview to ${previewTheme === 'dark' ? 'light' : 'dark'} theme`}
-                    aria-label="Toggle preview theme"
-                >
-                    {previewTheme === 'dark' ? <Sun size={14} /> : <Moon size={14} />}
-                </button>
-
-                <button
-                    className="mdv-tool-btn icon-only"
-                    onClick={() => setIsFullscreen((f) => !f)}
-                    title={isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
-                    aria-label="Toggle fullscreen"
-                >
-                    {isFullscreen ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
-                </button>
-
-                <button
-                    className="mdv-tool-btn danger"
-                    onClick={() => { if (window.confirm('Clear content?')) { setContent(''); setFilename(''); } }}
-                    title="Clear content"
-                >
-                    <Trash2 size={13} /> Clear
-                </button>
-
-                <div className="mdv-view-switcher">
-                    {[
-                        { id: 'editor', label: 'Editor', icon: <PenLine size={13} /> },
-                        { id: 'split', label: 'Split', icon: <Columns size={13} /> },
-                        { id: 'preview', label: 'Preview', icon: <Eye size={13} /> },
-                    ].map((v) => (
+                    <div className="mdv-toolbar-group">
                         <button
-                            key={v.id}
-                            id={`mdv-view-${v.id}`}
-                            className={`mdv-view-btn ${view === v.id ? 'active' : ''}`}
-                            onClick={() => setView(v.id)}
-                            aria-pressed={view === v.id}
+                            className={`mdv-tool-btn ${showToc ? 'active' : ''}`}
+                            onClick={() => setShowToc((prev) => !prev)}
+                            title="Toggle Table of Contents"
                         >
-                            {v.icon}
-                            <span>{v.label}</span>
+                            <ListTree size={13} /> TOC
                         </button>
-                    ))}
+                        <button
+                            className={`mdv-tool-btn ${syncScroll ? 'active' : ''}`}
+                            onClick={() => setSyncScroll((prev) => !prev)}
+                            title="Toggle synchronized scrolling"
+                        >
+                            <Link2 size={13} /> Sync
+                        </button>
+                        <button
+                            className="mdv-tool-btn icon-only"
+                            onClick={() => setPreviewTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+                            title={`Switch preview to ${previewTheme === 'dark' ? 'light' : 'dark'} theme`}
+                            aria-label="Toggle preview theme"
+                        >
+                            {previewTheme === 'dark' ? <Sun size={14} /> : <Moon size={14} />}
+                        </button>
+                        <button
+                            className="mdv-tool-btn icon-only"
+                            onClick={() => setIsFullscreen((f) => !f)}
+                            title={isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
+                            aria-label="Toggle fullscreen"
+                        >
+                            {isFullscreen ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
+                        </button>
+                    </div>
                 </div>
             </div>
 

@@ -114,23 +114,54 @@
 }
 
 /* ── Toolbar ───────────────────────────────── */
+.mdv-toolbar-stack {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    background: rgba(15, 23, 42, 0.96);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(12px);
+}
+
 .mdv-toolbar {
     display: flex;
     align-items: center;
-    gap: 4px;
+    justify-content: space-between;
+    gap: 8px;
     padding: 8px 14px;
-    background: rgba(15,18,30,0.95);
-    border-bottom: 1px solid rgba(255,255,255,0.06);
     flex-shrink: 0;
     flex-wrap: wrap;
-    backdrop-filter: blur(12px);
+}
+
+.mdv-toolbar-primary {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.mdv-toolbar-secondary {
+    padding: 6px 14px;
+    background: rgba(2, 6, 23, 0.45);
+}
+
+.mdv-toolbar-group,
+.mdv-export-group {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+}
+
+.mdv-export-group {
+    padding: 2px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 9px;
 }
 
 .mdv-toolbar-title {
     display: flex;
     align-items: center;
     gap: 8px;
-    margin-right: 8px;
+    margin-right: 4px;
 }
 
 .mdv-toolbar-title .tool-icon {
@@ -150,45 +181,52 @@
     font-weight: 800;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: #94a3b8;
+    color: #cbd5e1;
 }
 
 .mdv-toolbar-sep {
     width: 1px;
-    height: 22px;
+    height: 20px;
     background: rgba(255,255,255,0.08);
     margin: 0 4px;
     flex-shrink: 0;
 }
 
 .mdv-tool-btn {
-    display: flex;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 5px;
-    padding: 5px 10px;
-    border: none;
+    height: 30px;
+    padding: 0 10px;
+    border: 1px solid transparent;
     border-radius: 7px;
     cursor: pointer;
     font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.04em;
+    font-weight: 600;
+    letter-spacing: 0.03em;
     text-transform: uppercase;
-    color: #64748b;
+    color: #94a3b8;
     background: transparent;
     transition: all 0.15s ease;
     white-space: nowrap;
 }
 
-.mdv-tool-btn:hover {
-    background: rgba(255,255,255,0.07);
-    color: #94a3b8;
+.mdv-tool-btn:hover:not(:disabled) {
+    background: rgba(255,255,255,0.08);
+    border-color: rgba(255,255,255,0.08);
+    color: #f8fafc;
+}
+
+.mdv-tool-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
 }
 
 .mdv-tool-btn.active {
-    background: rgba(59,130,246,0.15);
+    background: rgba(59,130,246,0.16);
     color: #60a5fa;
-    border: 1px solid rgba(59,130,246,0.25);
+    border-color: rgba(59,130,246,0.3);
 }
 
 .mdv-tool-btn.icon-only {
